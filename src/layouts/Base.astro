@@ -1,0 +1,68 @@
+---
+import Icon from '../components/Icon.astro';
+import CodeCopy from '../components/CodeCopy.astro';
+import Search from '../components/Search.astro';
+import { profile, sections } from '../lib/content';
+interface Props { title?: string; description?: string }
+const { title, description = profile.description } = Astro.props;
+const nav = [['/', 'Home'], ...Object.entries(sections).map(([key, label]) => ['/' + key + '/', label]), ['/lab/', 'Lab'], ['/archive/', 'Archive']];
+const path = Astro.url.pathname;
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? title + ' · ' : ''}{profile.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/cat.svg" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title={profile.name + ' · Writing and Notes'} />
+    <script is:inline>
+      let preference;
+      try { preference = localStorage.getItem('theme'); } catch {}
+      document.documentElement.dataset.theme = preference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+  </head>
+  <body id="top">
+    <header class="container bar">
+      <a href="/" class="brand" aria-label={profile.name + " home"}><img src="/cat.svg" width="39" height="39" alt=""/><span>{profile.name}</span></a>
+      <nav aria-label="Main navigation">
+        {nav.map(([url, label]) => (
+          <a href={url} aria-current={path === url ? 'page' : url !== '/' && path.startsWith(url) ? 'location' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <button id="open-search" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k">
+        <Icon name="search" size={20}/><kbd>⌘ K</kbd>
+      </button>
+      <button id="theme" aria-label="Dark mode" title="Toggle dark mode"><Icon name="moon" size={21}/><Icon name="sun" size={21}/></button>
+    </header>
+    <main class="container"><slot /></main>
+    <footer class="container">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      {profile.github && <a href={profile.github}>GitHub</a>}
+      {profile.email && <a href={'mailto:' + profile.email}>Email</a>}
+      <a href="/archive/">Archive</a>
+      <a href="/subscribe/">RSS</a>
+      <a href="#top">Back to top <Icon name="up" size={15}/></a>
+    </footer>
+    <Search/>
+    <CodeCopy/>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('#theme')!;
+      const root = document.documentElement;
+      const sync = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      sync();
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+        try { if (localStorage.getItem('theme')) return; } catch {}
+        root.dataset.theme = event.matches ? 'dark' : 'light';
+        sync();
+      });
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        sync();
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+---
+import Desk from '../components/Desk.astro';
+import HomeProjects from '../components/HomeProjects.astro';
+import { frontmatter as now } from '../now.md';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { dateLabel, href, plain, profile, published } from '../lib/content';
+import '../styles/home.css';
+const [projects, posts, notes] = await Promise.all([published('projects'), published('posts'), published('notes')]);
+const focus = projects.find(entry => entry.data.lab === 'focus');
+const featured = projects.filter(entry => entry.data.featured && entry !== focus);
+const remaining = projects.filter(entry => entry !== focus && !featured.includes(entry));
+const selected = [...(focus ? [focus] : []), ...featured, ...remaining].slice(0, 3);
+const [story] = posts;
+const [note] = notes;
+---
+<Base>
+  <div class="homepage">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <h1 id="home-title">
+          <span class="hero-greeting">Hey, I’m</span>
+          <span class="hero-name">{profile.fullName}</span>
+          <span class="hero-name-zh" lang="zh-CN">{profile.nameZh}</span>
+        </h1>
+        <div class="home-intro">
+          <p>{profile.description}</p>
+          <div class="home-intro-links">
+            <a class="home-link" href="/about/">About me <Icon name="diagonal" size={15}/></a>
+            {profile.github && <a class="home-link" href={profile.github}>GitHub <Icon name="diagonal" size={15}/></a>}
+            {profile.email && <a class="home-link" href={'mailto:' + profile.email}>Email <Icon name="diagonal" size={15}/></a>}
+            <a class="home-link mobile-archive" href="/archive/">Archive <Icon name="diagonal" size={15}/></a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-drawing"><Desk/></div>
+      <a class="home-now" href="/now/">
+        <strong>Now</strong>
+        <span>{now.summary}</span>
+        <Icon name="diagonal" size={15}/>
+      </a>
+    </section>
+    {selected.length > 0 && <HomeProjects entries={selected}/>}
+    {(story || note) && <div class="home-entries">
+      {story && <section class="home-writing">
+        <div class="home-entry-heading"><h2>Latest writing</h2><a class="home-link" href="/posts/">All writing <Icon name="diagonal" size={15}/></a></div>
+        <a class="story-feature" href={href(story)}>
+          <time datetime={story.data.date.toISOString()}>{dateLabel(story.data.date)}</time>
+          <h3 lang={story.data.lang}>{story.data.title} <Icon name="right" size={19}/></h3>
+          {story.data.summary && <p lang={story.data.lang}>{story.data.summary}</p>}
+        </a>
+      </section>}
+      {note && <section class="home-note">
+        <div class="home-entry-heading"><h2>Recent note</h2><a class="home-link" href="/notes/">All notes <Icon name="diagonal" size={15}/></a></div>
+        <a class="note-feature" href={href(note)}>
+          {note.data.title && <h3 lang={note.data.lang}>{note.data.title}</h3>}
+          <p lang={note.data.lang}>{plain(note.body)}</p>
+          <time datetime={note.data.date.toISOString()}>{dateLabel(note.data.date, true)}</time>
+        </a>
+      </section>}
+    </div>}
+  </div>
+</Base>

@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+interface Props { path: string; label: string; compact?: boolean }
+const { path, label, compact = false } = Astro.props;
+---
+<button type="button" hidden class:list={['bookmark', { compact }]} data-bookmark={path}
+  aria-label={'Save ' + label} aria-pressed="false">
+  <Icon name="bookmark" size={compact ? 19 : 17}/>
+  {!compact && <span>Save</span>}
+</button>
+<style>
+  .bookmark:not([hidden]) {
+    display:inline-flex; align-items:center; gap:5px; color:var(--muted);
+    border-radius:8px; padding:5px 8px; font-size:14px; line-height:1.4;
+  }
+  .bookmark.compact { justify-content:center; padding:0; width:38px; height:38px; margin-right:-8px; }
+  .bookmark:hover { background:var(--hover); color:var(--ink); }
+  .bookmark[aria-pressed=true] { color:var(--ink); }
+  .bookmark[aria-pressed=true] :global(svg) { fill:var(--gold); }
+</style>
+<script>
+  import { initBookmarks } from '../lib/bookmarks';
+  initBookmarks();
+</script>

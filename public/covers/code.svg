@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+ <defs>
+  <linearGradient id="bg" x2="1" y2=".8"><stop stop-color="#eee9ff"/><stop offset="1" stop-color="#c7b8fb"/></linearGradient>
+  <linearGradient id="win" x2=".65" y2="1"><stop stop-color="#353246"/><stop offset="1" stop-color="#232032"/></linearGradient>
+  <filter id="s" x="-50%" width="200%" y="-50%" height="220%"><feDropShadow dy="19" stdDeviation="18" flood-color="#2a104c" flood-opacity=".3"/><feDropShadow dy="4" stdDeviation="4" flood-color="#2a104c" flood-opacity=".2"/></filter>
+ </defs>
+ <rect width="640" height="360" fill="url(#bg)"/>
+ <g transform="rotate(5 320 180)" filter="url(#s)">
+  <rect x="90" y="56" width="460" height="248" fill="url(#win)" rx="18" stroke="#ffffff85" stroke-width="2"/>
+  <circle cx="119" cy="84" r="7" fill="#ff7064"/><circle cx="142" cy="84" r="7" fill="#ffcb53"/><circle cx="165" cy="84" r="7" fill="#69da83"/>
+  <g font-family="Menlo,Consolas,monospace" fill="#f2eeff" font-size="23">
+   <text x="124" y="142"><tspan fill="#cf9bff">const</tspan><tspan fill="#8eceff"> hello</tspan> = (name) <tspan fill="#cf9bff">=&gt;</tspan> {</text>
+   <text x="151" y="181"><tspan fill="#ff91b4">return</tspan><tspan fill="#c1ef9a"> `Hi, </tspan><tspan fill="#ffcc83">${name}</tspan><tspan fill="#c1ef9a">!`</tspan></text>
+   <text x="124" y="218">}</text>
+   <text x="124" y="266"><tspan fill="#8eceff">hello</tspan>(<tspan fill="#c1ef9a">'world'</tspan>)</text>
+  </g>
+ </g>
+</svg>

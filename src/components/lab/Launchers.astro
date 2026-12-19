@@ -1,0 +1,24 @@
+---
+import ToolIcon from './ToolIcon.astro';
+import Icon from '../Icon.astro';
+import { tools, toolIds } from '../../lib/lab';
+---
+<div class="launchers">
+  {toolIds.map(id => (
+    <a href={tools[id].path}>
+      <span class="tile" style={{background: tools[id].color}}><ToolIcon tool={id} size={35}/></span>
+      <span><strong>{tools[id].title}</strong><small>{tools[id].action}</small></span>
+      <Icon name="right" size={17}/>
+    </a>
+  ))}
+</div>
+<style>
+  .launchers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  a { display: flex; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 15px; }
+  .tile { display: grid; place-items: center; height: 55px; width: 55px; border-radius: 12px; flex-shrink: 0; transition: transform .2s; }
+  small { display:block; font-size: 14px; color: var(--muted); margin-top: 5px; }
+  a > :global(svg) { margin-left: auto; color: var(--muted); }
+  a:hover { border-color: var(--gold); }
+  a:hover .tile { transform: rotate(-6deg); }
+  @media (max-width: 950px) { .launchers { grid-template-columns: 1fr; gap: 12px; } }
+</style>

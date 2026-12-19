@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ArchiveIllustration from '../components/ArchiveIllustration.astro';
+import Bookmark from '../components/Bookmark.astro';
+import BookmarkMessage from '../components/BookmarkMessage.astro';
+import { href, plain, profile, published, sections, type Kind } from '../lib/content';
+import '../styles/archive.css';
+
+const kinds = Object.keys(sections) as Kind[];
+const collections = await Promise.all(kinds.map(kind => published(kind)));
+const entries = collections.flat();
+const topics = [...new Set(entries.flatMap(entry => entry.data.tags))].sort((a,b) => a.localeCompare(b));
+const noteDay = new Intl.DateTimeFormat('sv-SE', {timeZone:profile.timeZone, day:'2-digit', month:'2-digit', year:'numeric'});
+const months = new Map<string, typeof entries>();
+const dayOf = (entry: typeof entries[number]) => entry.collection === 'notes'
+  ? noteDay.format(entry.data.date) : entry.data.date.toISOString().slice(0,10);
+// Sort by the displayed day so late evening notes stay under their local date.
+entries.sort((a,b) => dayOf(b).localeCompare(dayOf(a)) || +b.data.date - +a.data.date);
+for (const entry of entries) {
+  const month = dayOf(entry).slice(0,7);
+  if (!months.has(month)) months.set(month, []);
+  months.get(month)!.push(entry);
+}
+const monthLabel = new Intl.DateTimeFormat('en-US', { month:'long', year:'numeric', timeZone:'UTC' });
+const dayLabel = new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', timeZone:'UTC' });
+const archiveMonths = [...months.keys()].sort().reverse();
+const years = [...new Set(archiveMonths.map(m => m.slice(0,4)))];
+const description = 'Things I’ve built, written, and jotted down.';
+---
+<Base title="Archive" description={description}>
+  <div class="collection">
+    <header class="archive-heading">
+      <div>
+        <h1>Archive<svg viewBox="0 0 180 15" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M6 11Q73 1 174 7" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" fill="none"/>
+        </svg></h1>
+        <p>{description}</p>
+      </div>
+      <ArchiveIllustration/>
+    </header>
+    {entries.length > 0 ? <>
+      <div class="archive-tools" hidden>
+        <div class="type-tabs" role="group" aria-label="Filter by type">
+          <button data-kind="" aria-pressed="true">All <span>{entries.length}</span></button>
+          {kinds.map((kind,i) => <button data-kind={kind} aria-pressed="false">
+            {sections[kind]} <span>{collections[i].length}</span>
+          </button>)}
+        </div>
+        <button id="only-saved" aria-pressed="false"><Icon name="bookmark" size={17}/>Saved <span>0</span></button>
+        <button id="show-filters" aria-controls="date-topics" aria-expanded="false">
+          <Icon name="calendar" size={16}/>Dates & tags
+        </button>
+      </div>
+      <div class="archive-layout">
+        <aside id="date-topics" hidden aria-label="Dates and tags">
+          <div class="calendar">
+            <div class="calendar-controls">
+              <button id="older" aria-label="Earlier month"><Icon name="previous"/></button>
+              <div class="month-select">
+                <select aria-label="Filter by month" id="month">
+                  {years.map(year => <optgroup label={year}>
+                    {archiveMonths.filter(key => key.startsWith(year)).map(key =>
+                      <option value={key}>{monthLabel.format(new Date(key + '-01'))}</option>
+                    )}
+                  </optgroup>)}
+                </select>
+              </div>
+              <button id="newer" aria-label="Later month"><Icon name="next"/></button>
+            </div>
+            <div class="dates">
+              <div class="week" aria-hidden="true">{['S','M','T','W','T','F','S'].map(letter => <span>{letter}</span>)}</div>
+              <div id="days"></div>
+            </div>
+            <button id="whole-month">View month</button>
+          </div>
+          {topics.length > 0 && <div class="topics">
+            <h2>Browse by tag</h2>
+            <div role="group" aria-label="Tags">
+              {topics.map(tag => <button data-topic={tag} aria-pressed="false">{tag}</button>)}
+            </div>
+          </div>}
+        </aside>
+        <div class="log">
+          <div id="filter-summary" hidden>
+            <span aria-live="polite" aria-atomic="true"></span>
+            <button>Clear filters</button>
+          </div>
+          <p id="saved-note" hidden>Bookmarks stay in this browser.</p>
+          <div id="no-entries" hidden>
+            <img alt="" src="/cat.svg" width="48" height="48"/>
+            <h2>No matches</h2>
+            <p></p>
+            <button>Show all entries</button>
+          </div>
+          {archiveMonths.map(key =>
+            <section class="archive-month" data-month={key}>
+              <h2>{monthLabel.format(new Date(key + '-01'))}</h2>
+              {months.get(key)!.map(entry => {
+                const {title,lang,tags} = entry.data;
+                const kind = entry.collection;
+                const day = dayOf(entry);
+                const summary = 'summary' in entry.data && entry.data.summary;
+                const body = plain(entry.body);
+                const heading = title || body || 'Note';
+                return (
+                  <article class="archive-entry" data-date={day} data-type={kind} data-tags={JSON.stringify(tags)}>
+                    <a href={href(entry)}>
+                      <time datetime={day}>{dayLabel.format(new Date(day))}</time>
+                      <span class="entry-icon"><Icon name={kind} size={20}/><span class="sr-only">{sections[kind]}</span></span>
+                      <div lang={lang}>
+                        <h3 class:list={{thought: !title}}>{heading}</h3>
+                        {title && <p>{summary || body.slice(0,175)}</p>}
+                      </div>
+                    </a>
+                    <Bookmark compact path={href(entry)} label={heading.slice(0,75)}/>
+                  </article>
+                );
+              })}
+            </section>
+          )}
+        </div>
+      </div>
+      <BookmarkMessage/>
+    </> : <p>No entries yet.</p>}
+  </div>
+</Base>
+<script src="../lib/archive.ts"></script>

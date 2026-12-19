@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import Notes from '../../components/Notes.astro';
+import { published, sections } from '../../lib/content';
+const entries = await published('notes');
+const title = sections.notes;
+---
+<Base title={title}>
+  <Section kind="notes" title={title}>
+    {entries.length ? <Notes entries={entries} /> : <p>No notes yet.</p>}
+  </Section>
+</Base>

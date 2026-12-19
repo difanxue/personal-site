@@ -1,0 +1,54 @@
+---
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import ToolIcon from '../components/lab/ToolIcon.astro';
+import { tools, toolIds, type Tool } from '../lib/lab';
+import { href, published } from '../lib/content';
+import '../styles/lab.css';
+interface Props { active: Tool; description: string }
+const { active, description } = Astro.props;
+const project = (await published('projects')).find(entry => entry.data.lab === active);
+---
+<Base title={tools[active].title + ' · Lab'} description={description}>
+  <div class="lab-head">
+    <h1><Icon name="lab" size={35}/>Lab</h1>
+    <div class="switcher" role="navigation" aria-label="Lab experiments">
+      {toolIds.map(id => (
+        <a href={tools[id].path} aria-current={id === active ? 'page' : undefined}>
+          <ToolIcon tool={id}/>{tools[id].title}
+        </a>
+      ))}
+    </div>
+  </div>
+  <noscript>Enable JavaScript to use the tools in the Lab.</noscript>
+  <section aria-label={tools[active].title} class="workbench">
+    <slot/>
+  </section>
+  <div class="caption">
+    <div><h2>{tools[active].title}</h2><p>{description}</p></div>
+    {project && <a href={href(project)}>Behind the project <Icon name="right" size={16}/></a>}
+  </div>
+</Base>
+<style>
+  .lab-head, .caption, h1, .switcher, .lab-head a, .caption a { display: flex; align-items: center; }
+  .lab-head, .caption { justify-content: space-between; gap: 20px; }
+  .lab-head { margin: 43px 0 28px; }
+  h1 { font-size: 38px; gap: 10px; letter-spacing: -.04em; }
+  h1 :global(svg) { fill: var(--gold); stroke: #242322; }
+  .switcher { gap: 5px; }
+  .lab-head a { padding: 10px 16px; font-weight: 500; font-size: 15px; border-radius: 14px; gap: 9px; }
+  .lab-head a[aria-current] { color: #26211c; background: #ffecaa; }
+  .lab-head a:hover { box-shadow: inset 0 0 0 1px var(--gold); }
+  .caption { margin-top: 26px; }
+  .caption h2 { font-size: 23px; letter-spacing: -.03em; }
+  .caption p { font-size: 15px; color: var(--text); margin-top: 6px; line-height: 1.65; max-width: 70ch; }
+  .caption a { font-size: 15px; gap: 6px; flex-shrink: 0; }
+  .caption a:hover { text-decoration: underline 2px var(--gold); text-underline-offset: 4px; }
+  @media (max-width:760px) {
+    .lab-head, .caption { align-items: flex-start; flex-direction: column; }
+    .lab-head { margin: 24px 0 16px; gap: 14px; }
+    h1 { font-size: 29px; }
+    .switcher { width: 100%; justify-content: space-between; }
+    .lab-head a { flex: 1; flex-direction: column; font-size: 13px; gap: 5px; white-space: nowrap; padding: 8px 4px; }
+  }
+</style>

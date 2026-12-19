@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { published, sections } from '../../lib/content';
+const entries = await published('projects');
+const title = sections.projects;
+---
+<Base title={title}>
+  <Section kind="projects" title={title}>
+    {entries.length ? <ProjectGrid entries={entries} /> : <p>No projects yet.</p>}
+  </Section>
+</Base>

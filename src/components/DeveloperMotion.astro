@@ -1,0 +1,109 @@
+---
+// Coordinates match the 1536 × 1024 desk illustration. Each pose gives
+// the lift of three fingertips, in pixels, while the wrists stay put.
+type Pose = [number, number, number];
+type Frame = [number, Pose];
+const rest: Pose = [0, 0, 0];
+const typingPeriod = 7800;
+const near: Frame[] = [
+  [0, rest], [380, rest], [505, [24, 5, 0]], [600, rest],
+  [710, [0, 20, 5]], [800, rest], [960, rest], [1080, [20, 8, 0]],
+  [1160, rest], [1850, rest], [1980, [0, 6, 19]], [2070, rest],
+  [2200, [23, 5, 0]], [2280, rest], [2530, rest], [2640, [0, 21, 5]],
+  [2720, rest], [4050, rest], [4170, [21, 4, 0]], [4250, rest],
+  [4370, [0, 19, 7]], [4460, rest], [4600, [24, 6, 0]], [4690, rest],
+  [5100, rest], [5220, [0, 6, 19]], [5320, rest], [typingPeriod, rest],
+];
+const far: Frame[] = [
+  [0, rest], [540, rest], [650, [0, 6, 22]], [735, rest],
+  [790, rest], [915, [4, 22, 3]], [1010, rest], [1130, [0, 6, 21]],
+  [1230, rest], [2050, rest], [2160, [0, 7, 22]], [2240, rest],
+  [2410, [6, 20, 0]], [2490, rest], [2610, [0, 5, 22]], [2700, rest],
+  [2770, rest], [2890, [16, 10, 0]], [2990, rest], [3850, rest],
+  [3980, [0, 4, 24]], [4070, rest], [4280, rest], [4410, [6, 21, 0]],
+  [4500, rest], [4700, rest], [4810, [0, 5, 22]], [4900, rest],
+  [5250, rest], [5380, [0, 6, 20]], [5470, rest], [typingPeriod, rest],
+];
+
+// Adjacent fingers share a joint at the base of the gap between them.
+// Trace the outer edge and the two creases together so they stay joined.
+function nearHand([a, b, c]: Pose) {
+  const lift = (a + b + c) * .28;
+  const ab = 932 - Math.max(a, b) * .85;
+  const bc = 934 - Math.max(b, c) * .85;
+  return `M1018 886
+    C973 871 946 ${837-lift} 906 ${837-lift}
+    C856 ${838-lift} ${819-a*.4} ${880-a} ${819-a*.25} ${930-a}
+    C${819-a*.25} ${949-a} 839 ${951-a} 842 ${ab}
+    C842 ${953-b} 865 ${954-b} 870 ${bc}
+    C868 ${954-c} 891 ${955-c} 901 ${939-c}
+    Q925 ${903-c} 945 ${924-c*.25}
+    Q966 946 989 949
+    M902 ${862-lift} Q849 ${877-lift} 842 ${ab}
+    M923 ${882-lift} Q885 ${892-lift} 870 ${bc}`;
+}
+function farHand([a, b, c]: Pose) {
+  const lift = (a + b + c) * .27;
+  const ab = 925 - Math.max(a, b) * .8;
+  const bc = 928 - Math.max(b, c) * .8;
+  return `M714 852 Q767 ${799-lift} 837 873 L843 917
+    Q813 ${901-c} 793 ${934-c}
+    C780 ${951-c} 765 ${943-c} 770 ${bc}
+    C768 ${948-b} 745 ${948-b} 746 ${ab}
+    Q736 ${946-a} 730 ${925-a}
+    M746 ${ab} Q754 ${883-lift} 781 ${871-lift}
+    M770 ${bc} Q777 ${899-lift} 799 ${888-lift}
+    M723 909 Q729 ${879-a} 752 ${860-lift}`;
+}
+const hands = [{ frames: far, draw: farHand }, { frames: near, draw: nearHand }];
+const blink = '0;0.14;0.148;0.152;0.165;0.55;0.558;0.562;0.575;0.89;0.898;0.902;0.915;1';
+---
+<g class="motion" transform="translate(0 11) scale(.83984375)" pointer-events="none" aria-hidden="true">
+  <defs>
+    <clipPath id="behind-laptop">
+      <path d="M709 827L743 950H1030V800H709Z"/>
+    </clipPath>
+    <clipPath id="open-lids">
+      <ellipse rx="28" ry="36">
+        <animate attributeName="ry" dur="10s" repeatCount="indefinite" keyTimes={blink}
+          values="36;36;0;0;36;36;0;0;36;36;0;0;36;36"/>
+        <animate attributeName="cy" dur="10s" repeatCount="indefinite" keyTimes={blink}
+          values="0;0;7;7;0;0;7;7;0;0;7;7;0;0"/>
+      </ellipse>
+    </clipPath>
+  </defs>
+  {['translate(907 391) rotate(-15) scale(.93 .96)', 'translate(1018 367) rotate(-15)'].map(position => (
+    <g transform={position}>
+      <ellipse rx="18" ry="30" fill="#fff"/>
+      <ellipse rx="14.5" ry="27" fill="#0e0d0b" clip-path="url(#open-lids)"/>
+      <path d="M-17 4Q0 15 17 4" stroke="#0e0d0b" stroke-width="9" stroke-linecap="round" fill="none" opacity="0">
+        <animate attributeName="opacity" dur="10s" repeatCount="indefinite" keyTimes={blink}
+          values="0;0;1;1;0;0;1;1;0;0;1;1;0;0"/>
+      </path>
+    </g>
+  ))}
+
+  <!-- The palm and key bed behind the moving fingertips. -->
+  <g stroke-linecap="round" stroke-linejoin="round" clip-path="url(#behind-laptop)">
+    <path fill="#fff" d="M714 851Q746 824 787 824L832 848L856 855L888 831H929L1019 885L1022 936H737Z"/>
+    <path d="M772 809Q769 817 756 830" stroke="#0e0d0b" stroke-width="12" fill="none"/>
+    <path fill="#eae8e5" d="M730 912L766 888L805 889L856 891L922 901L974 949H742Z"/>
+    <path stroke="#0e0d0b" stroke-width="12" d="M741 950H1014"/>
+    <path stroke="#0e0d0b" stroke-width="8" d="M744 945h20m9 0h24m16 0h22m10 0h22m9 0h22"/>
+    {hands.map(({frames, draw}) => (
+      <path d={draw(rest)} stroke="#0e0d0b" stroke-width="11" fill="#fff">
+        <animate attributeName="d" dur={typingPeriod + 'ms'} repeatCount="indefinite"
+          keyTimes={frames.map(([ms]) => ms / typingPeriod).join(';')}
+          values={frames.map(([, pose]) => draw(pose)).join(';')}/>
+      </path>
+    ))}
+    <!-- The near edge of the lid stays in front of the far hand. -->
+    <path fill="none" stroke="#0e0d0b" stroke-width="13" d="M699 802L741 951"/>
+  </g>
+</g>
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    .motion { display: none; }
+  }
+</style>

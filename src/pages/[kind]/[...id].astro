@@ -1,0 +1,90 @@
+---
+import { render } from 'astro:content';
+import ProjectStory from '../../components/ProjectStory.astro';
+import Bookmark from '../../components/Bookmark.astro';
+import BookmarkMessage from '../../components/BookmarkMessage.astro';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Reading from '../../components/Reading.astro';
+import Posts from '../../components/Posts.astro';
+import { dateLabel, href, published, sections, type Entry } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = [...await published('projects'), ...await published('posts'), ...await published('notes')];
+  return entries.map(entry => ({
+    params: { kind: entry.collection, id: entry.id }, props: { entry },
+  }));
+}
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const kind = entry.collection;
+const { Content, headings } = entry.collection === 'projects' ? {Content:null, headings:[]} : await render(entry);
+const { date, title, tags, lang } = entry.data;
+const stamp = dateLabel(date, kind === 'notes');
+const isPost = entry.collection === 'posts';
+const relatedId = isPost && entry.data.project;
+const related = relatedId && (await published('projects')).find(item => item.id === relatedId);
+const more = isPost ? (await published('posts'))
+  .filter(post => post.id !== entry.id)
+  .map(post => ({
+    post,
+    score: post.data.tags.filter(tag => tags.includes(tag)).length +
+      (relatedId && post.data.project === relatedId ? 2 : 0),
+  }))
+  .sort((a,b) => b.score - a.score).slice(0, 2).map(item => item.post) : [];
+const text = entry.body || '';
+const han = text.match(/\p{Script=Han}/gu)?.length || 0;
+const words = text.match(/[a-z0-9]+(?:['’\-][a-z0-9]+)*/gi)?.length || 0;
+const minutes = Math.max(1, Math.ceil(han / 350 + words / 220));
+---
+<Base title={title || 'Note · ' + stamp} description={'summary' in entry.data ? entry.data.summary : undefined}>
+  {entry.collection === 'projects' ? <ProjectStory entry={entry}/> :
+  <article class:list={[isPost ? 'essay' : 'reader']}>
+    <a class="back" href={'/' + kind + '/'}><Icon name="back" size={16}/>Back to {sections[kind]}</a>
+    {isPost ?
+      <Reading headings={headings} lang={lang}>
+        <div slot="intro">
+          <h1 lang={lang}>{title}</h1>
+          <div class="meta">
+            <time datetime={date.toISOString()}>{stamp}</time>
+            <span class="estimate"><Icon name="clock" size={15}/>{minutes} min read</span>
+            {tags.map(tag => <a class="topic" lang={lang} href={'/archive/?tag=' + encodeURIComponent(tag)}>#{tag}</a>)}
+            <Bookmark path={href(entry)} label={title}/>
+          </div>
+        </div>
+        {Content && <Content/>}
+        <div slot="after">
+          {related && <a class="related" href={href(related)}><Icon name="projects"/>Related project · {related.data.title}<Icon name="right" size={16}/></a>}
+          {more.length > 0 && <section class="continue"><h2>Keep reading</h2><Posts entries={more}/></section>}
+        </div>
+      </Reading> :
+      <>
+        {title && <h1 lang={lang}>{title}</h1>}
+        <div class="meta">
+          <time datetime={date.toISOString()}>{stamp}</time>
+          {tags.map(tag => <a class="topic" lang={lang} href={'/archive/?tag=' + encodeURIComponent(tag)}>#{tag}</a>)}
+          <Bookmark path={href(entry)} label={title || 'note from ' + stamp}/>
+        </div>
+        <div class="prose" lang={lang}>{Content && <Content/>}</div>
+      </>
+    }
+  </article>}
+  <BookmarkMessage/>
+</Base>
+<style>
+  .topic:hover { text-decoration:underline 2px var(--gold); text-underline-offset:4px; }
+  .essay { max-width:680px; margin:54px auto 0; }
+  .essay h1 { font-size:clamp(30px,3.2vw,41px); line-height:1.22; letter-spacing:-.04em; text-wrap:balance; }
+  .estimate, .related { display:flex; align-items:center; gap:6px; }
+  .related { width:fit-content; margin-top:32px; font-weight:500; gap:9px; font-size:15px; }
+  .related:hover { text-decoration:underline 2px var(--gold); text-underline-offset:4px; }
+  .continue { margin-top:50px; padding-top:30px; border-top:1px solid var(--line); }
+  .continue h2 { font-size:21px; letter-spacing:-.03em; }
+  @media(min-width:981px) {
+    .essay:has(.outlined) { max-width:980px; }
+  }
+  @media(max-width:760px) {
+    .essay { margin-top:32px; }
+    .meta { font-size:13px; gap:8px 13px; margin-bottom:24px; }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { dateLabel, href } from '../lib/content';
+interface Props { entries: CollectionEntry<'notes'>[] }
+const { entries } = Astro.props;
+---
+<div class="timeline">
+  {entries.map(async entry => {
+    const { Content } = await render(entry);
+    return (
+      <article>
+        <a href={href(entry)} title="Open note">
+          <time datetime={entry.data.date.toISOString()}>{dateLabel(entry.data.date, true)}</time>
+          {entry.data.title && <h3 lang={entry.data.lang}>{entry.data.title}</h3>}
+        </a>
+        <div class="prose" lang={entry.data.lang}><Content /></div>
+      </article>
+    );
+  })}
+</div>

@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+---
+<template id="code-toolbar">
+  <div class="code-toolbar">
+    <span></span>
+    <button type="button"><Icon name="copy" size={15}/><span aria-live="polite">Copy</span></button>
+  </div>
+</template>
+<script>
+  const template = document.querySelector<HTMLTemplateElement>('#code-toolbar')!;
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach(pre => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    const block = document.createElement('div');
+    block.className = 'code-block';
+    const toolbar = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    toolbar.querySelector('span')!.textContent = pre.dataset.language || 'Code';
+    const button = toolbar.querySelector('button')!;
+    const label = button.querySelector('span')!;
+    let timeout: number;
+    button.onclick = async () => {
+      window.clearTimeout(timeout);
+      try {
+        await navigator.clipboard.writeText(code.textContent || '');
+        label.textContent = 'Copied!';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        label.textContent = 'Selected · copy manually';
+      }
+      timeout = window.setTimeout(() => label.textContent = 'Copy', 2400);
+    };
+    pre.replaceWith(block);
+    block.append(toolbar, pre);
+  });
+</script>
+<style is:global>
+  .code-block { background:#24292e; border-radius:12px; overflow:hidden; }
+  .code-toolbar, .code-toolbar button { display:flex; align-items:center; }
+  .code-toolbar { justify-content:space-between; padding:5px 12px 5px 20px; border-bottom:1px solid #ffffff21; color:#c3c9cf; font:12px/1.5 ui-monospace,monospace; text-transform:uppercase; }
+  .code-toolbar button { gap:6px; padding:6px 8px; border-radius:6px; font:13px/1.5 system-ui,sans-serif; color:#fff; }
+  .code-toolbar button:hover { background:#ffffff1f; }
+  .code-toolbar button:focus-visible, .prose .code-block pre:focus-visible { outline-offset:-2px; }
+  .prose .code-block pre { margin:0; padding:16px 20px; border-radius:0; line-height:1.7; }
+</style>

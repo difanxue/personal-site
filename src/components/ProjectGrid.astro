@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../lib/content';
+import Icon from './Icon.astro';
+interface Props { entries: CollectionEntry<'projects'>[] }
+const { entries } = Astro.props;
+---
+<div class="grid">
+  {entries.map(entry => (
+    <a class="project" lang={entry.data.lang} href={href(entry)}>
+      <div class="cover">
+        {entry.data.cover ? <img src={entry.data.cover} alt="" width="640" height="360"/> : <Icon name="projects" size={46}/>}
+      </div>
+      <h3>{entry.data.title}<Icon name="diagonal" size={16}/></h3>
+      <p>{entry.data.summary}</p>
+    </a>
+  ))}
+</div>

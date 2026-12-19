@@ -1,0 +1,97 @@
+---
+import Icon from '../Icon.astro';
+interface Props { embedded?: boolean }
+const { embedded = false } = Astro.props;
+---
+  <div class:list={['timer-stage', { embedded }]} data-focus-timer>
+    <div class="timer">
+      <svg class="friend" viewBox="0 0 174 82" aria-hidden="true">
+        <path fill="#191917" d="M32 65Q27 44 41 33L43 7Q44 0 50 5L68 19Q79 15 95 19L113 4Q119-1 120 7L121 31Q134 39 131 65Z"/>
+        <g stroke="#191917" stroke-linecap="round" stroke-width="3">
+          <path d="M35 48l-13-3m13 9-13 2m106-7 13-4m-13 10 12 2"/>
+          <path fill="#ffca39" d="M13 6q1 9 9 11-8 2-9 12Q10 19 4 17q8-2 9-11M152 17q2 10 10 11-9 3-10 13-3-11-10-13 8-1 10-11Z"/>
+        </g>
+        <g fill="#fffaf0"><ellipse cx="62" cy="42" rx="9" ry="11"/><ellipse cx="99" cy="42" rx="9" ry="11"/><path d="M76 52h10l-5 5Z"/></g>
+        <g fill="#191917"><ellipse cx="64" cy="44" rx="4" ry="6"/><ellipse cx="101" cy="44" rx="4" ry="6"/>
+          <path stroke="#fffdf9" stroke-width="2.8" d="M29 67c0-17 29-17 29 0s-29 17-29 0M107 67c0-17 29-17 29 0s-29 17-29 0"/>
+        </g>
+      </svg>
+      <div class="modes" role="group" aria-label="Session length">
+        <button data-min="25" aria-pressed="true">Focus</button>
+        <button data-min="5" aria-pressed="false">Short break</button>
+        <button data-min="15" aria-pressed="false">Long break</button>
+      </div>
+      <div class="digits" role="timer" aria-label="25 minutes">
+        <span>25</span><b>:</b><span>00</span>
+      </div>
+      <div class="controls">
+        <button id="reset" title="Reset" aria-label="Reset timer"><Icon name="reset" size={21}/></button>
+        <button id="start"><Icon name="play" size={18}/><span>Start</span></button>
+        <button id="sound" title="Toggle chime" aria-label="End chime" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-5v16l-5-5H3z"/>
+            <path class="on" d="M16 8q3 4 0 8m3-11q6 7 0 14"/>
+            <path class="off" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="notice" role="status"></div>
+    </div>
+  </div>
+<script src="../../lib/timer.ts"></script>
+<style>
+  .timer-stage {
+    background-color: #ffe5c4;
+    background-image: radial-gradient(#bf7c3c28 1px,transparent 1.3px),linear-gradient(145deg,#fff0da, #ffddb0);
+    background-size: 19px 19px, auto;
+    display: grid; place-items: center; padding: 106px 14px 68px;
+  }
+  :global([data-theme=dark]) .timer-stage { background-image: radial-gradient(#ffdfad23 1px,transparent 1.3px),linear-gradient(150deg,#443932,#372923); }
+  .timer { position: relative; width: min(100%,442px); padding: 28px; border-radius: 32px; background: var(--panel); box-shadow: 0 6px 0 #b4773833, 0 22px 35px #a75b2426; }
+  .friend { position: absolute; width: 38%; bottom: 100%; transform: translateY(21%); right: 4%; }
+  :global([data-theme=dark]) .friend { filter: drop-shadow(0 0 1px #fffde2a6); }
+  .modes,.controls,.digits { display:flex; justify-content: center; align-items: center; }
+  .modes { gap: 5px; }
+  .modes button { padding: 10px 16px; white-space: nowrap; color: var(--text); font-size: 14px; border-radius: 100px; }
+  .modes button:hover, .controls button:hover { background: var(--line); }
+  .modes [aria-pressed=true] { background: #ffe5d6; color: #a03916; font-weight: 600; }
+  .digits { color: #fc643f; font-variant-numeric: tabular-nums; margin: 22px 0 28px; font-size: clamp(74px,9vw,124px); letter-spacing: -.008em; font-weight: bold; }
+  .digits span { position:relative; text-align:center; line-height: 1.29; flex: 1; color: #fffdf8; padding-right: .008em; border-radius: 20px; background: linear-gradient(#ff8153,#ff6641 49.7%,#fb5836 50%,#ff7447); box-shadow: 0 5px #d54a27; }
+  .digits span::after { content:''; position: absolute; top: 50%; height: 2px; background:#9f351940; left:0; right:0; }
+  .digits b { font-size:.62em; transform: translate(-.025em,-.06em); margin:0 .08em; }
+  .controls { gap: 22px; }
+  .controls button { display: flex; justify-content: center; align-items: center; height: 46px; width:46px; border-radius: 24px; }
+  #start { gap: 9px; width: 40%; background: var(--ink); color: var(--paper); font-weight: 600; }
+  #start:hover { opacity: .85; }
+  #start :global(svg) { fill: currentColor; }
+  #start.running :global(svg), #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none; }
+  .notice { position: absolute; width:100%; left:0; top:calc(100% + 21px); font-size: 15px; text-align:center; }
+  .embedded {
+    --panel: #fffcf5;
+    min-height: 335px;
+    padding: 67px 20px 37px;
+    border-radius: 12px;
+    container-type: inline-size;
+  }
+  :global([data-theme=dark]) .embedded { --panel: #2b2725; }
+  .embedded .timer { width: min(100%, 365px); padding: 17px 24px 21px; border-radius: 24px; }
+  .embedded .friend { width: 33%; }
+  .embedded .digits { font-size: clamp(58px, 25cqw, 97px); margin-block: 14px 20px; }
+  .embedded .digits span { border-radius: 13px; line-height: 1.16; }
+  .embedded .notice { top: calc(100% + 7px); }
+  .embedded .modes button { padding: 8px 10px; font-size: 13px; }
+  .embedded .controls button { height: 42px; }
+  @media(max-width: 540px){
+    .timer-stage { padding: 86px 12px 60px; }
+    .timer { padding: 22px 12px; border-radius: 22px; }
+    .modes { gap: 2px; }
+    .modes button { font-size: clamp(12px,3.6vw,14px); padding: 9px 2.2vw; }
+    .digits { font-size: min(21vw,110px); }
+    .digits span { border-radius:14px; }
+    .controls { gap: 10px; }
+    .embedded { min-height: 273px; padding: 50px 10px 28px; }
+    .embedded .timer { padding: 12px 10px 14px; }
+    .embedded .modes button { padding: 8px 6px; font-size: 12px; }
+    .embedded .notice { font-size: 13px; }
+  }
+</style>

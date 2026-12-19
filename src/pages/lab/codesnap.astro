@@ -1,0 +1,75 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Icon from '../../components/Icon.astro';
+const sample = "const hello = (name) => {\n  return `Hi, ${name}!`\n}\n\nhello('world')";
+---
+<Lab active="codesnap" description="Paste a short snippet and save the preview as a high-resolution PNG. Everything stays in your browser.">
+  <div class="snap">
+    <div class="editor">
+      <div class="row">
+        <label for="source">Your code</label>
+        <button class="text-link" id="example">Load example</button>
+      </div>
+      <textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" placeholder="Paste your code here…" wrap="off">{sample}</textarea>
+      <div class="fields">
+        <label>Language
+          <select id="language">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="css">CSS</option>
+            <option value="markup">HTML</option>
+            <option value="plain">Plain text</option>
+          </select>
+        </label>
+        <label>Padding
+          <select id="padding"><option value="20">Small</option><option value="40" selected>Medium</option><option value="64">Large</option></select>
+        </label>
+      </div>
+      <div class="row colors" role="group" aria-label="Background color">
+        <span>Background</span>
+        <div>
+          {['Lavender','Apricot','Mint','Sky'].map((name,i) => <button class="swatch" aria-label={name} title={name} aria-pressed={i===0}></button>)}
+        </div>
+      </div>
+      <button class="action" id="download"><Icon name="download"/>Download PNG</button>
+      <p class="hint" role="status" id="feedback"></p>
+    </div>
+    <div class="preview">
+      <canvas aria-label="Code image preview"></canvas>
+      <span class="empty" hidden>Enter a snippet to preview it here.</span>
+    </div>
+  </div>
+</Lab>
+<script src="../../lib/codesnap.js"></script>
+<style>
+  .snap { display: grid; grid-template-columns: 38% 1fr; border: 1px solid var(--line); border-radius: inherit; overflow: hidden; background: var(--panel); }
+  .editor { display: grid; padding: 28px; gap: 16px; min-width: 0; }
+  .row, .fields { display:flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .row span, .row label { font-size: 15px; font-weight: 600; }
+  #example { font-size: 13px; color: var(--muted); }
+  #source { font: 14px/1.6 Menlo, Consolas, monospace; tab-size: 2; }
+  .fields label { flex: 1; min-width: 0; }
+  .fields label:first-child { flex: 1.15; }
+  .fields select { margin-top: 7px; font-weight: 400; padding: 9px 5px; }
+  .colors div { display: flex; gap: 8px; }
+  .swatch { width: 27px; height: 27px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0001; }
+  .swatch[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .swatch:focus-visible { outline-color: #be7900; outline-style: dashed; }
+  #feedback:empty { display:none; }
+  .preview { display: grid; place-items:center; min-width: 0; padding: clamp(24px,4vw,54px); background-image: radial-gradient(#968e933b 1px, transparent 1px); background-color: var(--paper); background-size: 15px 15px; }
+  canvas { max-width: 100%; max-height: 480px; min-width: 0; height: auto; object-fit: contain; filter: drop-shadow(0 10px 10px #29253920); }
+  .empty { text-align:center; color: var(--muted); line-height:1.65; }
+  @media(max-width:940px) {
+    .snap { grid-template-columns: 44% 1fr; }
+    .editor { padding: 18px; }
+    .colors { flex-wrap: wrap; }
+  }
+  @media(max-width:760px) {
+    .snap { grid-template-columns: 100%; }
+    .preview { grid-row: 1; padding: 19px; min-height: 170px; }
+    canvas { max-height: 280px; }
+    #source { font-size: 16px; height: 150px; }
+    .editor { gap: 14px; }
+    .fields { gap: 8px; }
+  }
+</style>

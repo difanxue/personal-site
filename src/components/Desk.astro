@@ -1,0 +1,165 @@
+---
+import DeveloperMotion from './DeveloperMotion.astro';
+---
+<div class="desk">
+  <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 887" role="img"
+    aria-label="A developer working at a laptop with a steaming coffee and a black cat.">
+    <defs>
+      <radialGradient id="moonlight">
+        <stop stop-color="#ffd778" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#ffd778" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g class="day" stroke="#201e18" stroke-width="11" stroke-linecap="round">
+      <path fill="#ffcd42" d="M1476 130C1555 120 1566 237 1484 243C1407 248 1396 139 1476 130Z"/>
+      <path fill="none" d="M1471 94l-5-27m68 46 17-24m21 88 28-3m-44 67 22 18m-88 18 4 27m-70-44-17 23m-19-86-28 3m44-68-23-17"/>
+    </g>
+    <g class="night">
+      <circle cx="1470" cy="189" r="195" fill="url(#moonlight)"/>
+      <path fill="#ffe39b" d="M1487 108a83 83 0 1 0 69 113c-94 22-126-66-69-113Z"/>
+      <path class="twinkle" fill="#ffd04a" d="M1574 74q3 34 31 35-27 5-31 36-4-32-29-36 26-3 29-35M1350 313q3 25 24 26-22 3-24 28-4-25-24-28 22-3 24-26"/>
+      <g fill="#ffedc9"><circle cx="1348" cy="167" r="7"/><circle cx="1629" cy="275" r="9"/><circle cx="107" cy="394" r="7"/><circle cx="480" cy="93" r="9"/></g>
+    </g>
+    <image class="drawing" href="/desk-refined.png" width="1290" height="860" y="11"/>
+    <DeveloperMotion />
+    <g fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <path class="desktop-line" stroke="#100f0e" d="M1240 838Q1500 841 1753 838"/>
+      <path stroke-width="11" stroke-dasharray="23 21" d="M308 336C358 436 550 411 535 320C526 263 438 268 443 343C451 446 628 452 653 372"/>
+      <path fill="#ffcb38" stroke="#11100e" d="M533 129Q538 160 566 166Q539 173 533 204Q526 174 498 166Q527 159 533 129ZM1219 302Q1226 340 1259 347Q1226 353 1219 391Q1212 353 1178 347Q1212 340 1219 302Z"/>
+      <path class="steam" d="M103 660C145 608 50 602 104 544"/>
+      <path class="steam second" d="M150 659C193 610 103 611 148 558"/>
+      <g class="plane" stroke="#11100e">
+        <path d="M177 222Q269 203 398 188L301 314L268 285L234 315V260Z" fill="#ffc321"/>
+        <path d="M234 260L398 188M269 286L254 270"/>
+      </g>
+    </g>
+    <g class="cat" stroke-linecap="round" stroke-linejoin="round" fill="#100f0e">
+      <g class="snooze" fill="none" stroke="var(--ink)" stroke-width="12">
+        <path d="M1399 574l29-7-17 32 30-9M1442 521l36-8-23 37 37-8M1491 468l39-8-25 43 42-7"/>
+      </g>
+      <g class="tail">
+        <path stroke="#100f0e" stroke-width="43" fill="none" d="M1642 809C1795 747 1705 535 1623 598"/>
+      </g>
+      <path class="torso" d="M1341 834C1341 759 1430 661 1541 659C1691 656 1736 841 1602 843Z"/>
+      <g class="head">
+        <path d="M1305 715Q1294 606 1330 644L1368 679Q1397 671 1421 674L1454 641Q1484 610 1489 699C1552 766 1507 836 1410 836C1292 851 1250 790 1305 715Z"/>
+        <g transform="rotate(-6 1400 763)">
+          <path class="closed" fill="none" stroke="#fffdf7" stroke-width="8" d="M1341 755Q1358 784 1380 756M1424 756Q1443 780 1462 752"/>
+          <g transform="translate(1280 628) scale(5)">
+            <!-- Match the face in public/cat.svg. Only the eyes blink. -->
+            <g fill="none" transform="translate(0 -4)" stroke="#191917" stroke-width="3.4">
+              <path id="cat-whiskers" d="M8 31 1 29m7 5-6 1m38-4 7-2m-7 5 6 1"/>
+              <use href="#cat-whiskers" stroke="#fffdf4" stroke-width="2"/>
+            </g>
+            <path fill="#fffdf4" d="M21.5 30q2.5-1.1 5 0l-2.5 2.6Z"/>
+            <g class="eyes">
+              <g fill="#fffdf4">
+                <ellipse cx="16" cy="25" rx="4.3" ry="5.5"/>
+                <ellipse cx="32" cy="25" rx="4.3" ry="5.5"/>
+              </g>
+              <g fill="#191917">
+                <ellipse cx="17" cy="25" rx="1.8" ry="3.2"/>
+                <ellipse cx="33" cy="25" rx="1.8" ry="3.2"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g stroke="#100f0e" stroke-width="15">
+        <g class="paw left">
+          <path d="M1386 840C1402 809 1303 784 1298 830Q1294 855 1386 840"/>
+          <path stroke="#fffdf7" stroke-width="7" fill="none" d="M1386 840C1402 809 1303 784 1298 830"/>
+        </g>
+        <g class="paw right">
+          <path d="M1403 838C1407 798 1485 781 1527 812L1566 830Q1405 856 1403 838"/>
+          <path stroke="#fffdf7" stroke-width="7" fill="none" d="M1403 838C1407 798 1485 781 1527 812"/>
+        </g>
+      </g>
+      <path class="heart" fill="#ffc329" stroke="#181613" stroke-width="9" d="M1470 474C1380 424 1435 373 1469 409C1504 360 1564 417 1470 474Z"/>
+    </g>
+  </svg>
+  <button type="button" class="pet" aria-label="Pet the cat" title="Pet the cat"></button>
+</div>
+
+<script>
+  const pet = document.querySelector<HTMLButtonElement>('.pet')!;
+  const cat = document.querySelector<SVGGElement>('.cat')!;
+  let reset: ReturnType<typeof setTimeout>;
+  pet.addEventListener('click', () => {
+    clearTimeout(reset);
+    cat.classList.remove('awake');
+    // Restart the sequence on another tap, even during a stretch.
+    cat.getBoundingClientRect();
+    cat.classList.add('awake');
+    reset = setTimeout(() => cat.classList.remove('awake'), 3200);
+  });
+</script>
+
+<style>
+  .desk { position: relative; }
+  .scene { display: block; width: 100%; overflow: visible; }
+  .night, .heart, .eyes { opacity: 0; }
+  :global([data-theme=dark]) .day { opacity: 0; }
+  :global([data-theme=dark]) .night { opacity: 1; }
+  :global([data-theme=dark]) :is(.drawing, .desktop-line, .cat, .plane) { filter: drop-shadow(0 0 3px #fff9dfcc); }
+  .pet { position: absolute; inset: 64% 0 2% 72%; border-radius: 45%; min-height: 44px; }
+  .plane { transform-origin: 290px 255px; animation: drift 7s ease-in-out infinite; }
+  .steam { animation: rise 3.5s ease-in-out infinite; }
+  .second { animation-delay: -1.8s; }
+  .twinkle { animation: glow 3s ease-in-out infinite alternate; }
+  .snooze { animation: dream 4s ease-in-out infinite; }
+  .tail { transform-origin: 1642px 809px; animation: swish 8s ease-in-out infinite; }
+  .head { transform-origin: 1430px 808px; }
+  .torso { transform-origin: 1550px 840px; }
+  .paw { transform-origin: 1432px 837px; }
+  .eyes { transform-box: fill-box; transform-origin: center; }
+  .heart { transform-origin: 1470px 475px; }
+  .awake .snooze, .awake .closed { opacity: 0; animation: none; }
+  .awake .eyes { opacity: 1; animation: blink 3.2s ease-in-out; }
+  .awake .head { animation: look 3.2s ease-in-out; }
+  .awake .tail { animation: swish 1.6s ease-in-out 2; }
+  .awake .torso { animation: arch 3.2s ease-in-out; }
+  .awake .left { animation: reach 3.2s ease-in-out; }
+  .awake .right { animation: reach 3s .1s ease-in-out; }
+  .awake .heart { animation: love 3.2s ease-in-out; }
+
+  @keyframes drift {
+    0%, 65%, 100% { transform: none; }
+    78% { transform: translate(14px,-20px) rotate(-6deg); }
+    90% { transform: translate(-4px,-3px) rotate(3deg); }
+  }
+  @keyframes rise {
+    0% { transform: translateY(10px); opacity: 0; }
+    35%, 65% { opacity: .9; }
+    100% { transform: translate(9px,-42px); opacity: 0; }
+  }
+  @keyframes glow { to { opacity: .4; } }
+  @keyframes dream { 50% { transform: translate(7px,-14px); opacity: .72; } }
+  @keyframes swish {
+    0%, 58%, 100% { transform: none; }
+    72% { transform: rotate(-10deg); }
+    86% { transform: rotate(6deg); }
+  }
+  @keyframes blink {
+    0%, 32%, 57%, 100% { transform: scaleY(.04); }
+    7%, 28%, 36%, 53%, 61%, 89% { transform: scaleY(1); }
+  }
+  @keyframes look {
+    0%, 100% { transform: none; }
+    16%, 34% { transform: translate(5px,-83px) rotate(8deg); }
+    48% { transform: translate(0,-81px) rotate(-3deg); }
+    69%, 76% { transform: translate(-24px,-12px) rotate(4deg); }
+    86% { transform: translateY(-24px); }
+  }
+  @keyframes arch { 0%, 49%, 96%, 100% { transform: none; } 68%, 76% { transform: scaleY(1.32); } }
+  @keyframes reach { 0%, 49%, 96%, 100% { transform: none; } 68%, 76% { transform: translateX(-40px) scaleX(1.13); } }
+  @keyframes love {
+    0%, 8%, 69%, 100% { opacity: 0; transform: translateY(25px) scale(.4); }
+    18%, 49% { opacity: 1; transform: translateY(-8px) scale(1.12); }
+    68% { opacity: 0; transform: translateY(-96px) scale(.86); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .desk * { animation: none !important; }
+    .awake .heart { opacity: 1; }
+  }
+</style>

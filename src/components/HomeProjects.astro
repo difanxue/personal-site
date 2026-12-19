@@ -1,0 +1,144 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import ToolIcon from './lab/ToolIcon.astro';
+import FocusTimer from './lab/FocusTimer.astro';
+import { href } from '../lib/content';
+import { tools } from '../lib/lab';
+interface Props { entries: CollectionEntry<'projects'>[] }
+const { entries } = Astro.props;
+---
+<section class="showcase" id="work" aria-labelledby="work-title">
+  <header class="showcase-heading">
+    <h2 id="work-title">Selected projects</h2>
+    <a class="home-link" href="/projects/">All projects <Icon name="diagonal" size={15}/></a>
+  </header>
+  <div class="project-browser">
+    <div class="project-choices" aria-label="Select a project">
+      {entries.map((entry, i) => (
+        <a href={href(entry)} id={'work-tab-' + i} data-project={i}>
+          <span class:list={['project-symbol', entry.data.lab]}>{entry.data.lab ? <ToolIcon tool={entry.data.lab} size={30}/> : <Icon name="projects"/>}</span>
+          <span class="project-choice-title" lang={entry.data.lang}>{entry.data.title}</span>
+          <Icon name="right" size={17}/>
+        </a>
+      ))}
+    </div>
+    {entries.map((entry, i) => {
+      const { title, summary, lang, cover, lab, demo } = entry.data;
+      const live = lab ? tools[lab].path : demo;
+      return (
+        <section class="project-panel" id={'work-panel-' + i} aria-labelledby={'work-tab-' + i} hidden={i !== 0}>
+          {lab === 'focus' ? <FocusTimer embedded/> :
+            <a href={live || href(entry)} class:list={['project-preview', lab]} aria-label={'Open ' + title}>
+              {cover ? <img src={cover} width="640" height="360" alt="" loading="lazy"/> : <Icon name="projects" size={42}/>}
+            </a>
+          }
+          <div class="project-caption">
+            <div lang={lang}>
+              <h3>{title}</h3>
+              <p>{summary}</p>
+            </div>
+            <div class="project-actions">
+              {live && <a class="home-link" href={live}>{lab === 'focus' ? 'Open in Lab' : lab === 'codesnap' ? 'Try CodeSnap' : lab === 'trail' ? 'Open the map' : 'Try it live'} <Icon name="diagonal" size={15}/></a>}
+              <a class="home-link project-story-link" href={href(entry)}>Project notes <Icon name="right" size={15}/></a>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</section>
+<script>
+  const list = document.querySelector('.project-choices')!;
+  const choices = [...list.querySelectorAll<HTMLAnchorElement>('[data-project]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.project-panel')];
+  list.setAttribute('role', 'tablist');
+  const narrow = matchMedia('(max-width: 760px)');
+  function syncOrientation() {
+    list.setAttribute('aria-orientation', narrow.matches ? 'horizontal' : 'vertical');
+  }
+  narrow.addEventListener('change', syncOrientation);
+  syncOrientation();
+
+  function select(index: number) {
+    choices.forEach((tab, i) => {
+      tab.tabIndex = i === index ? 0 : -1;
+      tab.setAttribute('aria-selected', String(i === index));
+      panels[i].hidden = i !== index;
+    });
+  }
+
+  choices.forEach((tab, i) => {
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panels[i].id);
+    panels[i].setAttribute('role', 'tabpanel');
+    tab.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(i);
+    });
+    tab.addEventListener('keydown', event => {
+      const next = narrow.matches ? 'ArrowRight' : 'ArrowDown';
+      const prev = narrow.matches ? 'ArrowLeft' : 'ArrowUp';
+      let index = i;
+      if (event.key === next) index = (i + 1) % choices.length;
+      else if (event.key === prev) index = (i + choices.length - 1) % choices.length;
+      else if (event.key === 'Home') index = 0;
+      else if (event.key === 'End') index = choices.length - 1;
+      else if (event.key !== ' ') return;
+      event.preventDefault();
+      select(index);
+      choices[index].focus();
+    });
+  });
+  select(0);
+</script>
+<style>
+  .showcase { scroll-margin-top: 24px; }
+  .showcase-heading { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:24px; }
+  .showcase-heading h2 { font-size:clamp(27px,3.25vw,41px); line-height:1.05; letter-spacing:-.058em; }
+  .project-browser { display:grid; grid-template-columns: minmax(172px, 1fr) minmax(0, 3fr); gap:clamp(22px,4vw,53px); }
+  .project-choices { min-width:0; }
+  .project-choices a { display:flex; align-items:center; gap:13px; padding:11px 9px; border-bottom:1px solid var(--line); color:var(--text); min-height:63px; }
+  .project-choices a:first-child { border-top:1px solid var(--line); }
+  .project-choices a:hover { color:var(--ink); background:color-mix(in srgb,var(--line) 42%,var(--paper)); }
+  .project-choices a[aria-selected=true] { background:var(--ink); color:var(--paper); border-color:transparent; border-radius:8px; }
+  .project-choices a > :global(svg) { margin-left:auto; opacity:.58; }
+  .project-choices a[aria-selected=true] > :global(svg) { opacity:1; }
+  .project-symbol { display:grid; place-items:center; flex:none; width:37px; height:37px; background:#ffdf91; color:#20201e; border-radius:8px; }
+  .project-symbol.focus { background:#ffdfbf; }
+  .project-symbol.codesnap { background:#e3d9ff; }
+  .project-symbol.trail { background:#dcebd9; }
+  .project-choice-title { font-size:clamp(13px,1.45vw,17px); font-weight:650; letter-spacing:-.026em; }
+  .project-panel { min-width:0; }
+  .project-panel[hidden] { display:none; }
+  .project-panel:not([hidden]) { animation:appear .24s ease-out; }
+  @keyframes appear { from { opacity:.25; transform:translateY(4px); } }
+  .project-preview { position:relative; display:grid; place-items:center; min-height:335px; border-radius:12px; overflow:hidden; background:var(--hover); }
+  .project-preview.codesnap { background:#ece5fb; }
+  .project-preview.trail { background:#dfecdf; }
+  :global([data-theme=dark]) .project-preview.codesnap { background:#383044; }
+  :global([data-theme=dark]) .project-preview.trail { background:#2e3c32; }
+  .project-preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .24s; }
+  .project-preview:hover img { transform:scale(1.03); }
+  .project-caption { display:flex; justify-content:space-between; align-items:baseline; gap:12px 24px; flex-wrap:wrap; padding:18px 0; border-bottom:1px solid var(--line); }
+  .project-caption h3 { font-size:21px; letter-spacing:-.036em; }
+  .project-caption p { margin-top:4px; font-size:15px; line-height:1.5; color:var(--muted); text-wrap:pretty; }
+  .project-actions { display:flex; align-items:center; gap:8px 20px; flex-wrap:wrap; }
+  @media(max-width:760px) {
+    .showcase-heading { margin-bottom:14px; align-items:center; }
+    .project-browser { grid-template-columns:minmax(0,1fr); gap:13px; }
+    .project-choices { display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:4px; }
+    .project-choices a, .project-choices a:first-child { border:1px solid var(--line); border-radius:8px; padding:6px; min-height:44px; justify-content:center; gap:5px; }
+    .project-choices a > :global(svg) { display:none; }
+    .project-symbol { width:24px; height:24px; border-radius:5px; }
+    .project-symbol :global(svg) { width:21px; height:21px; }
+    .project-choice-title { font-size:12px; letter-spacing:-.02em; }
+    .project-preview { min-height:0; aspect-ratio:16/9; }
+    .project-caption { padding:14px 0 15px; }
+  }
+  @media(max-width:365px) {
+    .project-symbol { display:none; }
+  }
+  @media(prefers-reduced-motion:reduce) { .project-panel:not([hidden]) { animation:none; } }
+</style>

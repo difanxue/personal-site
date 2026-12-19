@@ -1,0 +1,79 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Icon from '../../components/Icon.astro';
+---
+<Lab active="trail" description="Explore a fictional trail. Pick a pin to read a note or tap the map to add yours. Your notes and photos stay in this browser.">
+  <div class="trail">
+    <div class="map">
+      <button id="place" aria-label="Add a pin to the trail map. Use the arrow keys to position it."></button>
+      <div id="pins"></div>
+      <div id="cursor" hidden></div>
+    </div>
+    <div class="journal">
+      <div id="view">
+        <div class="row">
+          <strong>Field notes</strong>
+          <div class="pager">
+            <button id="prev" aria-label="Previous note"><Icon name="back"/></button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next note"><Icon name="right"/></button>
+          </div>
+        </div>
+        <article aria-live="polite">
+          <img id="photo" alt="Trail journal entry"/>
+          <h3 id="title"></h3>
+          <span class="hint" id="stamp"></span>
+          <p id="body"></p>
+        </article>
+        <div class="row">
+          <button id="add" class="action">＋ Add a note</button>
+          <button id="remove" class="text-link" hidden>Delete</button>
+        </div>
+      </div>
+      <form hidden>
+        <h3>New field note</h3>
+        <p class="hint">Tap the map to move your pin. You can also use the arrow keys on the map.</p>
+        <label>Place<input name="place" maxlength="48" required placeholder="A bend in the trail"/></label>
+        <label>Note<textarea name="body" rows="3" maxlength="600" required placeholder="What caught your eye?"></textarea></label>
+        <label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"/></label>
+        <div class="row"><button class="action">Save note</button><button type="button" class="text-link" id="cancel">Cancel</button></div>
+      </form>
+      <p class="hint" id="result" role="status"></p>
+    </div>
+  </div>
+</Lab>
+<script src="../../lib/trail.ts"></script>
+<style>
+  .trail { display:grid; grid-template-columns: 1fr 34%; background:var(--panel); border:1px solid var(--line); border-radius:inherit; overflow:hidden; }
+  .map { background: #eef1d3 url('/trail-map.svg') center/100% 100% no-repeat; width:100%; aspect-ratio: 7/5; align-self:center; position:relative; }
+  #place { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }
+  #place:focus-visible { outline-offset: -4px; }
+  #pins :global(button), #cursor { position:absolute; width:36px; height:36px; transform:translate(-50%,-86%); color:#fff; border-radius:50%; }
+  #pins :global(button)::before, #cursor::before { content:''; position:absolute; width:21px; height:21px; left:6px; top:6px; border-radius:50% 50% 0 50%; transform:rotate(45deg); background:currentColor; border:2px solid #292b25; box-shadow:2px 2px 0 #0002; }
+  #pins :global(button)::after, #cursor::after { content:''; position:absolute; inset:15px auto auto 15px; background:#292b25; width:7px; height:7px; border-radius:50%; }
+  #pins :global(button[aria-pressed=true]), #cursor { color:#ffcb38; z-index:1; scale:1.2; transform-origin: 0 0; }
+  #pins :global(button:hover) { color:#ffd478; }
+  #cursor { pointer-events:none; color:#ff9165; }
+  .journal { padding:clamp(16px,2.4vw,30px); border-left:1px solid var(--line); align-self:stretch; min-width:0; }
+  .row,.pager { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .pager { color:var(--muted); font-size:13px; gap:4px; }
+  .pager button { display:grid; place-items:center; width:30px; height:32px; }
+  .pager button:hover { color:var(--ink); }
+  #photo { margin:18px 0; width:100%; max-height:150px; border-radius:10px; object-fit:cover; }
+  #photo[hidden], form[hidden], #view[hidden] { display:none; }
+  h3 { font-size:22px; letter-spacing:-.035em; overflow-wrap:anywhere; margin-bottom:6px; }
+  #body { font-size:16px; line-height:1.6; color:var(--text); margin:14px 0 22px; overflow-wrap:anywhere; white-space:pre-wrap; }
+  form { display:grid; gap:13px; }
+  form :is(input,textarea) { display:block; margin-top:5px; font-size:15px; }
+  input[type=file] { font-size:13px; padding:9px 6px; }
+  #result:not(:empty) { margin-top:12px; }
+  #remove { color:#b5382d; }
+  :global([data-theme=dark]) #remove { color: #ff9f8c; }
+  @media(max-width:940px) {
+    .trail { grid-template-columns:100%; }
+    .journal { border:0; }
+    .map { max-width:700px; margin:auto; }
+    #photo { max-height:125px; }
+    form :is(input,textarea) { font-size:16px; }
+  }
+</style>

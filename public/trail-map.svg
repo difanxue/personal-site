@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 700 500">
+  <defs>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#537f64" stroke-opacity=".16"/></pattern>
+    <g id="pine" stroke="#285746" stroke-linejoin="round" stroke-width="2.3"><path d="M0 0v-31"/><path fill="#70af82" d="M0-48-10-30h4l-8 12h6l-9 11h34L8-18h6L6-30h4Z"/></g>
+    <g id="forest">
+      <use xlink:href="#pine" transform="translate(-16 -24) scale(.72)"/><use xlink:href="#pine" transform="translate(16 -20) scale(.85)"/>
+      <use xlink:href="#pine" transform="translate(-29 1) scale(.56)"/><use xlink:href="#pine"/><use xlink:href="#pine" transform="translate(32 4) scale(.7)"/>
+    </g>
+    <g id="peak" stroke="#335c51" stroke-width="2.3" stroke-linejoin="round">
+      <path fill="#84b1a0" d="M-58 3 0-73 54 3Z"/><path fill="#5c907f" stroke="none" d="M0-70-8-41l6 12L-17 2h69Z"/>
+      <path fill="#fffcef" d="M-26-39 0-73 25-37 8-42 0-30-8-43Z"/>
+    </g>
+    <path id="creek" d="M365-30C326 63 425 134 380 199S263 214 306 315 527 420 425 528"/>
+    <path id="trail" d="M63 514Q57 447 145 395C196 366 234 416 240 338S159 296 168 225Q170 200 215 205C370 222 379 348 483 310S610 331 603 223Q590 173 526 145C423 90 519 37 505-20"/>
+  </defs>
+  <rect width="700" height="500" fill="#f4efd3"/>
+  <path fill="#dce9bc" d="M0 0H325Q344 80 270 116T139 270Q50 375 0 303ZM700 118Q595 64 582 141T481 270Q412 260 388 355T523 500H700Z"/>
+  <path fill="#c7ddb0" d="M0 85Q92 49 145 104T228 145Q147 166 125 232T0 253ZM700 182Q631 201 587 315T438 389L550 500H700Z"/>
+  <g fill="none" stroke="#95b581" stroke-width="1.7" opacity=".55">
+    <path d="M-10 276C191 307 54 65 325 119S615 25 587-19M-5 293C179 330 105 87 310 138S635 65 612-7M-10 313C182 376 147 120 290 153S650 100 638-9M-5 339C187 410 170 143 276 171S690 140 660-8"/>
+    <path d="M385 520C266 356 533 350 565 245S712 110 726 162M411 520C293 377 559 363 586 259S725 136 743 181M446 539C333 381 568 397 609 270S741 180 743 197M490 513C402 407 590 403 633 283S776 235 745 195M532 516C445 420 629 433 655 292Q675 262 715 272"/>
+  </g>
+  <rect width="700" height="500" fill="url(#grid)"/>
+  <use xlink:href="#creek" stroke="#fffdeb" stroke-width="30" fill="none"/>
+  <use xlink:href="#creek" stroke="#8bc9d5" stroke-width="23" fill="none"/>
+  <path d="M366 211C402 161 515 193 502 230S420 240 376 271 307 256 332 229Q348 222 366 211" fill="#8bc9d5"/>
+  <g stroke="#e2f5ec" fill="none" stroke-linecap="round" stroke-width="3"><path d="M422 217h36m-51 10h24m-66 13h21m-82 60 8 21m64-188 7 17M449 434l5 15"/></g>
+  <use xlink:href="#trail" fill="none" stroke="#fffbed" stroke-width="13"/>
+  <use xlink:href="#trail" fill="none" stroke="#c0663e" stroke-linecap="round" stroke-width="4" stroke-dasharray="8 9"/>
+  <use xlink:href="#forest" x="65" y="116"/><use xlink:href="#forest" x="112" y="152"/><use xlink:href="#forest" x="54" y="224"/>
+  <use xlink:href="#forest" x="317" y="91"/><use xlink:href="#forest" x="602" y="414"/><use xlink:href="#forest" x="550" y="470"/>
+  <use xlink:href="#forest" x="481" y="397"/><use xlink:href="#forest" x="651" y="300"/><use xlink:href="#forest" x="37" y="412"/>
+  <use xlink:href="#pine" x="281" y="416"/><use xlink:href="#pine" x="262" y="437"/><use xlink:href="#pine" x="254" y="145"/>
+  <use xlink:href="#peak" transform="translate(166 85) scale(.65)"/><use xlink:href="#peak" x="211" y="89"/><use xlink:href="#peak" transform="translate(439 78) scale(.64)"/>
+  <g fill="#3f5a43" font-family="Georgia,serif" font-size="19" font-style="italic" text-anchor="middle">
+    <text x="199" y="116">Twin Peaks</text><text x="110" y="288">Fern Grove</text>
+    <text x="147" y="426">Trailhead</text><text x="430" y="180">Willow Lake</text>
+    <text x="535" y="347">Pine Bend</text><text x="555" y="86">Sunset Ridge</text>
+  </g>
+  <g transform="translate(648 62)" stroke="#294e43" stroke-width="2">
+    <circle r="28" fill="#fffced"/><path d="M0-23 9 14 0 8-9 14Z" fill="#ffb441"/><path d="M0-23 9 14 0 8Z" fill="#294e43"/>
+    <text text-anchor="middle" y="-34" font-family="Arial,sans-serif" font-weight="bold" fill="#294e43" stroke="none">N</text>
+  </g>
+</svg>

@@ -1,0 +1,98 @@
+---
+import Icon from './Icon.astro';
+const groups = [
+  ['Writing', 'posts'], ['Projects', 'projects'], ['Notes', 'notes'],
+  ['Lab', 'lab'], ['Pages', 'user'],
+] as const;
+---
+<dialog id="search" aria-label="Search this site">
+  <div class="search-panel">
+    <div class="search-field">
+      <Icon name="search" size={22}/>
+      <input id="query" type="text" inputmode="search" maxlength="160" enterkeyhint="search" autofocus
+        role="combobox" aria-label="Search this site" aria-controls="matches" aria-expanded="true"
+        aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search this site…" />
+      <button id="dismiss" aria-label="Close search"><kbd>Esc</kbd><Icon name="close"/></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filter results">
+      <button aria-pressed="true">All</button>
+      {groups.map(([group, icon]) => (
+        <button aria-pressed="false">{group}<template><Icon name={icon} size={19}/></template></button>
+      ))}
+    </div>
+    <div id="matches" role="listbox" aria-label="Results"></div>
+    <div id="search-message" hidden>
+      <img src="/cat.svg" alt="" width="44" height="44" />
+      <strong></strong><button hidden></button>
+    </div>
+    <div class="search-status">
+      <span aria-live="polite" aria-atomic="true"></span>
+      <div><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>↵</kbd> Open</div>
+    </div>
+  </div>
+</dialog>
+<script src="../lib/search.ts"></script>
+<style is:global>
+  html:has(#search[open]) { overflow: hidden; }
+  #search {
+    width: min(640px, 94vw); max-width: none; padding: 0; margin: min(14vh, 130px) auto auto;
+    max-height: none; border: 1px solid var(--line); border-radius: 20px; background: var(--paper);
+    color: var(--ink); box-shadow: 0 22px 90px #15130b38;
+  }
+  #search::backdrop { background: #18171250; backdrop-filter: blur(5px); }
+  .search-panel { display: flex; flex-direction: column; max-height: 80dvh; }
+  .search-field, .search-filters, .search-status, .search-status div, #matches a { display:flex; align-items:center; }
+  .search-field { padding: 20px 23px; gap: 13px; border-bottom: 1px solid var(--line); }
+  #query { border:0; padding:0; background:transparent; flex:1; font:inherit; font-size:20px; color:inherit; min-width:0; outline:none; }
+  #query::placeholder { color:var(--muted); }
+  .search-field:focus-within { box-shadow: 0 2px var(--gold); }
+  #dismiss svg { display:none; }
+  #search kbd, #open-search kbd {
+    border:1px solid var(--line); border-radius:5px; padding:2px 5px; line-height:1.3;
+    font-family:inherit; font-size:12px; color:var(--muted);
+  }
+  .search-filters { padding: 16px 18px 9px; gap: 4px; overflow-x:auto; flex-shrink:0; }
+  .search-filters button { color:var(--text); border-radius:20px; font-size:14px; padding:7px 12px; }
+  .search-filters button:hover { background:var(--line); }
+  .search-filters button[aria-pressed=true] { background:var(--gold); color:#20201e; font-weight:600; }
+  #matches { padding: 4px 11px 12px; max-height:min(46dvh,405px); overflow-y:auto; overscroll-behavior:contain; }
+  #matches:empty { display:none; }
+  #matches a { gap: 13px; padding: 14px 12px; border-radius: 12px; }
+  #matches [aria-selected=true] { background:color-mix(in srgb,var(--hover) 51%,var(--paper)); }
+  #matches .symbol { display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:10px; background:var(--tint); color:#25241f; }
+  #matches [data-group=Writing] { --tint:#ffe59a; }
+  #matches [data-group=Projects] { --tint:#dcd4fc; }
+  #matches [data-group=Notes] { --tint:#ffdaba; }
+  #matches [data-group=Lab] { --tint:#c4e8d6; }
+  #matches [data-group=Pages] { --tint:#cce2f5; }
+  #matches .snippet { min-width:0; flex:1; }
+  #matches :is(strong,small) { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #matches strong { font-size:16px; font-weight:600; letter-spacing:-.015em; }
+  #matches small { font-size:14px; margin-top:5px; color:var(--muted); }
+  #matches mark { color:var(--ink); background:transparent; text-decoration:underline 2px var(--gold); text-underline-offset:2px; }
+  #matches .kind { color:var(--muted); font-size:12px; }
+  .search-status { gap:16px; border-top:1px solid var(--line); padding:14px 23px; color:var(--muted); font-size:13px; }
+  .search-status div { margin-left:auto; gap:6px; }
+  .search-status kbd:last-child { margin-left:10px; }
+  #search-message { padding:36px 12px 42px; text-align:center; }
+  #search-message img { margin:0 auto 10px; }
+  [data-theme=dark] #search-message img { filter:drop-shadow(0 0 1px #fff); }
+  #search-message button { margin:12px auto 0; text-decoration:underline 2px var(--gold); text-underline-offset:4px; }
+  #search-message button:not([hidden]) { display:block; }
+  @media(max-width:540px) {
+    #search { margin-top:3dvh; border-radius:15px; }
+    .search-panel { max-height: min(87dvh, var(--keyboard-room,87dvh)); }
+    .search-field { padding:15px; }
+    #query { font-size:17px; }
+    .search-filters { gap:0; padding:12px 8px 8px; justify-content:space-between; }
+    .search-filters button { padding:7px clamp(4px,1.7vw,10px); font-size:clamp(11px,3.5vw,14px); }
+    #matches { padding-inline:6px; }
+    #matches a { gap:9px; padding:13px 8px; }
+    #matches strong { font-size:15px; white-space:normal; overflow-wrap:anywhere; }
+    #matches small { font-size:13px; }
+    #dismiss svg { display:block; }
+    #dismiss { padding:5px; }
+    #dismiss kbd, .search-status div { display:none; }
+    .search-status { padding:10px 15px; }
+  }
+</style>

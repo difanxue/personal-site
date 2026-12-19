@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+const feed = new URL('/rss.xml', Astro.site);
+---
+<Base title="Subscribe via RSS">
+  <section class="reader prose">
+    <h1>Subscribe via RSS</h1>
+    <p>Add this feed to your RSS reader to get new posts and notes.</p>
+    <div class="feed">
+      <input type="text" readonly value={feed.href} aria-label="RSS feed URL" />
+      <button id="copy">Copy link</button>
+    </div>
+    <p><a href="/rss.xml">Open RSS feed ↗</a></p>
+    <p role="status"></p>
+  </section>
+</Base>
+<style>
+  .feed { display: flex; gap: 8px; }
+  input { min-width: 0; flex: 1; font-size: 16px; border: 1px solid var(--line); padding: 10px; border-radius: 8px; background: var(--paper); color: var(--ink); }
+  #copy { padding: 10px 15px; border-radius: 8px; font-size: 15px; background: var(--gold); color: #20201e; font-weight: 600; }
+</style>
+<script>
+  const input = document.querySelector<HTMLInputElement>('.feed input')!;
+  const status = document.querySelector('[role=status]')!;
+  document.querySelector('#copy')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = 'Feed link copied.';
+    } catch {
+      input.select();
+      status.textContent = 'The link is selected. Copy it to your clipboard.';
+    }
+  });
+</script>

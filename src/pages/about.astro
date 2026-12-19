@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../lib/content';
+---
+<Base title="About">
+  <article class="reader prose">
+    <h1>About me</h1>
+    <p>Hey, I’m {profile.name}. I like writing code, making small tools, and going for long walks.</p>
+    <p>Most of my <a href="/projects/">projects</a> start with a little annoyance. I got tired of cropping screenshots every time I wanted to send a friend a few lines of code. That’s where the idea for CodeSnap came from.</p>
+    <p>When I have a bit more to say, I sit down and <a href="/posts/">write</a>. When a thought fits in a sentence or two, it goes in my <a href="/notes/">notes</a>. I write in both English and Chinese.</p>
+    <p>Here’s <a href="/now/">what I’m up to now</a>. You can follow my writing via <a href="/subscribe/">RSS</a>.</p>
+    {profile.email && <p>Say hello at <a href={'mailto:' + profile.email}>{profile.email}</a>.</p>}
+    {profile.github && <p><a href={profile.github}>GitHub ↗</a></p>}
+  </article>
+</Base>

@@ -1,0 +1,84 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { dateLabel, href, published } from '../lib/content';
+import { tools } from '../lib/lab';
+import Icon from './Icon.astro';
+import Bookmark from './Bookmark.astro';
+import Reading from './Reading.astro';
+import Posts from './Posts.astro';
+import '../styles/lab.css';
+
+interface Props { entry: CollectionEntry<'projects'> }
+const { entry } = Astro.props;
+const { title, lang, date, status, summary, tags, cover, lab, demo, repo } = entry.data;
+const target = lab ? tools[lab].path : demo;
+const { Content, headings } = await render(entry);
+const [projects, posts] = await Promise.all([published('projects'), published('posts')]);
+const related = posts.filter(post => post.data.project === entry.id);
+const next = projects.length > 1 && projects[(projects.findIndex(p => p.id === entry.id) + 1) % projects.length];
+---
+<article class="story">
+  <a class="back" href="/projects/"><Icon name="back" size={16}/>Back to Projects</a>
+  <header>
+    <div>
+      <div class="meta">
+        {status && <span class:list={{ available: !!target }}>{status}</span>}
+        <time datetime={date.toISOString()}>Updated {dateLabel(date)}</time>
+        <Bookmark path={href(entry)} label={title}/>
+      </div>
+      <h1 lang={lang}>{title}</h1>
+      <p lang={lang}>{summary}</p>
+      <div class="actions">
+        {target && <a class="action" href={target}><Icon name="play" size={16}/>Try it live</a>}
+        {repo && <a class="repo" href={repo}>View source <Icon name="diagonal" size={15}/></a>}
+      </div>
+    </div>
+    {cover && <img class="banner" width="640" height="360" src={cover} alt={title}/>}
+  </header>
+  <Reading headings={headings} lang={lang}>
+    <div slot="intro">
+      {tags.length > 0 && <div class="stack"><strong>Built with</strong> {tags.map((tag, i) => <>{i > 0 && ' · '}<a href={'/archive/?tag=' + encodeURIComponent(tag)}>{tag}</a></>)}</div>}
+    </div>
+    <Content/>
+    <div slot="after" class="story-end">
+      {related.length > 0 && <section><h2>Related writing</h2><Posts entries={related}/></section>}
+      <div class="actions">
+        {target && <a class="action" href={target}>Open {title} <Icon name="right" size={16}/></a>}
+        {next && <a class="next" href={href(next)}>Next project · {next.data.title} <Icon name="right" size={16}/></a>}
+      </div>
+    </div>
+  </Reading>
+</article>
+<style>
+  .story { margin: 44px 0; }
+  header { display:flex; align-items: center; gap: 4%; border-bottom:1px solid var(--line); padding-bottom: 46px; margin-bottom:38px; }
+  header > div { flex:1; min-width:0; }
+  .meta { margin: 0 0 14px; gap: 14px; }
+  .available { display:flex; align-items:center; gap:7px; color:var(--ink); }
+  .available::before { content:''; width:8px; height:8px; background:#4eaa77; border-radius:50%; }
+  .banner { width: 50%; margin:0; }
+  h1 { font-size:clamp(36px,4vw,54px); letter-spacing:-.05em; overflow-wrap:anywhere; }
+  header p { font-size:18px; color:var(--text); margin: 10px 0 0; line-height:1.6; }
+  .actions, .actions a { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .actions { gap: 22px; margin-top:26px; }
+  .actions:empty { display:none; }
+  .next, .repo { font-size:15px; }
+  .next:hover, .repo:hover { text-decoration:underline 2px var(--gold); text-underline-offset:4px; }
+
+  .stack { color:var(--muted); font-size:14px; line-height:1.7; margin-bottom:30px; }
+  .stack a:hover { text-decoration:underline 2px var(--gold); text-underline-offset:4px; }
+  .stack strong { color:var(--text); margin-right: 12px; }
+  .story { counter-reset: topic; }
+  .story :global(#reading-text h2)::before { counter-increment: topic; content:counter(topic,decimal-leading-zero); font-size: .65em; margin-right:14px; font-weight:500; font-variant-numeric:tabular-nums; color:var(--muted); border-bottom:3px solid var(--gold); vertical-align:middle; }
+  section { margin-top: 42px; }
+  section h2 { font-size:21px; }
+  .story-end .actions { justify-content: space-between; margin-top:44px; }
+  @media(max-width:760px){
+    .story { margin:28px auto 0; }
+    header { display:block; padding-bottom:22px; }
+    .meta { font-size:13px; }
+    header p { font-size:16px; }
+    .banner { margin-top: 26px; width:100%; }
+    header { margin-bottom:24px; }
+  }
+</style>

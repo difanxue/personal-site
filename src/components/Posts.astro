@@ -1,0 +1,16 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dateLabel, href } from '../lib/content';
+interface Props { entries: CollectionEntry<'posts'>[]; archive?: boolean }
+const { entries, archive } = Astro.props;
+const year = (i: number) => entries[i]?.data.date.getUTCFullYear();
+---
+{entries.map((entry, i) => (
+  <>
+    {archive && year(i) !== year(i-1) && <h2 class="year">{year(i)}</h2>}
+    <a class="post-row" href={href(entry)}>
+      <span lang={entry.data.lang}>{entry.data.title}</span>
+      <time datetime={entry.data.date.toISOString()}>{dateLabel(entry.data.date)}</time>
+    </a>
+  </>
+))}

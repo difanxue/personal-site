@@ -1,0 +1,27 @@
+---
+import Icon from '../../components/Icon.astro';
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import Posts from '../../components/Posts.astro';
+import { published, sections } from '../../lib/content';
+const entries = await published('posts');
+const title = sections.posts;
+---
+<Base title={title}>
+  <Section kind="posts" title={title}>
+    {entries.length > 1 && <button slot="action" id="random" hidden><Icon name="shuffle" size={17}/>Random post</button>}
+    {entries.length ? <Posts entries={entries} archive/> : <p>No posts yet.</p>}
+  </Section>
+</Base>
+<style>
+  #random:not([hidden]) { display:flex; align-items:center; gap:7px; padding:9px 0; color:var(--text); font-size:14px; }
+  #random:hover { text-decoration:underline 2px var(--gold); text-underline-offset:4px; }
+</style>
+<script>
+  const shuffle = document.querySelector<HTMLButtonElement>('#random');
+  const posts = document.querySelectorAll<HTMLAnchorElement>('.archive .post-row');
+  if (shuffle && posts.length) {
+    shuffle.hidden = false;
+    shuffle.onclick = () => posts[Math.floor(Math.random() * posts.length)].click();
+  }
+</script>

@@ -1,0 +1,96 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Icon from './Icon.astro';
+interface Props { headings: MarkdownHeading[]; lang: string }
+const { headings, lang } = Astro.props;
+const outline = headings.filter(h => h.depth === 2 || h.depth === 3);
+---
+<div id="reading-progress" aria-hidden="true"></div>
+<div class:list={['reading', { outlined: outline.length > 1 }]}>
+  <div class="reading-intro"><slot name="intro"/></div>
+  {outline.length > 1 &&
+    <aside aria-label="Table of contents">
+      <details open>
+        <summary><Icon name="list" size={17}/>On this page</summary>
+        <div role="navigation" aria-label="On this page" lang={lang}>
+          {outline.map(({slug, text, depth}) => (
+            <a href={'#' + slug} class:list={{sub: depth === 3}}>{text}</a>
+          ))}
+        </div>
+      </details>
+    </aside>}
+  <div class="reading-body">
+    <div class="prose" id="reading-text" lang={lang}><slot/></div>
+    <slot name="after"/>
+  </div>
+</div>
+<style>
+  .reading { max-width:680px; margin:auto; overflow-wrap:anywhere; }
+  #reading-progress { position:fixed; inset:0 0 auto; z-index:10; height:3px; background:var(--gold); transform-origin:left; transform:scaleX(0); }
+  .reading-body { min-width:0; }
+  #reading-text > :global(:first-child) { margin-top:0; }
+  #reading-text :global(:is(h2,h3)) { scroll-margin-top:40px; letter-spacing:-.025em; }
+  aside { min-width:0; }
+  details { border-block:1px solid var(--line); margin-bottom:28px; }
+  summary { display:flex; align-items:center; gap:9px; padding:14px 0; font-size:15px; font-weight:600; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:''; margin-left:auto; margin-right:5px; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  details[open] summary::after { transform:rotate(225deg); }
+  [role=navigation] { margin-bottom:16px; border-left:2px solid var(--line); }
+  aside a { display:block; margin-left:-2px; padding:7px 0 7px 14px; border-left:2px solid transparent; font-size:14px; line-height:1.5; color:var(--muted); }
+  aside a.sub { padding-left:28px; font-size:13px; }
+  aside a:hover, aside [aria-current] { color:var(--ink); border-color:var(--gold); }
+  aside [aria-current] { font-weight:600; }
+  @media(min-width:981px) {
+    .outlined { display:grid; grid-template-columns:minmax(0,680px) 212px; grid-template-rows:auto 1fr; justify-content:space-between; column-gap:6%; max-width:980px; }
+    aside { grid-column:2; grid-row:1/3; }
+    details { position:sticky; top:42px; border:0; max-height:calc(100vh - 84px); overflow-y:auto; }
+    summary { padding-top:9px; }
+  }
+</style>
+<script>
+  const progress = document.querySelector<HTMLElement>('#reading-progress')!;
+  const body = document.querySelector<HTMLElement>('#reading-text')!;
+  const toc = document.querySelector<HTMLDetailsElement>('.reading aside details');
+  const outline = [...document.querySelectorAll<HTMLAnchorElement>('.reading aside a')].map(link => ({
+    link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+  }));
+  const desktop = matchMedia('(min-width:981px)');
+  function layout() {
+    if (toc) toc.open = desktop.matches;
+  }
+  layout();
+  desktop.addEventListener('change', layout);
+  toc?.addEventListener('click', event => {
+    if (!desktop.matches && (event.target as Element).closest('a')) toc.open = false;
+  });
+
+  let current = -1;
+  function update() {
+    const rect = body.getBoundingClientRect();
+    // Finish when the final paragraph reaches the reading area or the page runs out.
+    const end = Math.min(rect.bottom + scrollY - innerHeight * .45,
+      document.documentElement.scrollHeight - innerHeight);
+    const ratio = end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 0;
+    progress.style.transform = 'scaleX(' + ratio + ')';
+    if (!outline.length) return;
+    let index = 0;
+    for (const [i, { heading }] of outline.entries()) {
+      if (heading.getBoundingClientRect().top <= innerHeight * .26) index = i;
+    }
+    if (scrollY > 0 && ratio === 1) {
+      const target = outline.findIndex(({link}) => link.hash === location.hash);
+      index = target >= 0 && outline[target].heading.getBoundingClientRect().top >= 38
+        ? target : outline.length - 1;
+    }
+    if (current === index) return;
+    outline[current]?.link.removeAttribute('aria-current');
+    outline[index].link.setAttribute('aria-current', 'location');
+    current = index;
+  }
+  new ResizeObserver(update).observe(document.body);
+  window.addEventListener('scroll', update, { passive:true });
+  window.addEventListener('resize', update);
+  window.addEventListener('hashchange', update);
+  update();
+</script>
