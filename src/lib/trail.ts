@@ -1,7 +1,8 @@
+import { sitePath } from './paths';
 type Point = { x: number; y: number };
 type Note = Point & { title: string; body: string; photo?: string; created?: number };
 const samples: Note[] = [
-  { x: 69, y: 62, title: 'Pine Bend', body: 'A fallen tree makes a perfect bench here. Bring a book next time and stay until sunset.', photo: '/covers/trail.svg' },
+  { x: 69, y: 62, title: 'Pine Bend', body: 'A fallen tree makes a perfect bench here. Bring a book next time and stay until sunset.', photo: sitePath('/covers/trail.svg') },
   { x: 24, y: 45, title: 'Fern Grove', body: 'The path turns soft underfoot. I stopped here to listen to the wind in the branches.' },
   { x: 75, y: 29, title: 'Sunset Ridge', body: 'One last turn and the whole lake comes into view. From here the creek looks like a piece of blue thread.' },
 ];

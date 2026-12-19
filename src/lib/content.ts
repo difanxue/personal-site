@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import { toolIds } from './lab';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
@@ -25,7 +26,7 @@ export async function published<K extends Kind>(kind: K) {
     });
 }
 
-export const href = (entry: Entry) => '/' + entry.collection + '/' + entry.id + '/';
+export const href = (entry: Entry) => sitePath('/' + entry.collection + '/' + entry.id + '/');
 
 export function dateLabel(date: Date, withTime = false) {
   return new Intl.DateTimeFormat('en-US', {

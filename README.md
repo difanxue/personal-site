@@ -28,7 +28,7 @@ npm run dev
 
 执行 `npm run build` 生成 `dist/`。本地 RSS 默认指向 localhost。
 
-GitHub Pages 使用个人站根域名。将代码放到 `<用户名>.github.io` 仓库，在仓库的 **Settings → Pages** 中选择 **GitHub Actions**。向 `main` 推送后，`.github/workflows/pages.yml` 会用 Node.js 24 构建并发布，也可在 **Actions** 页面手动运行。工作流会把 `SITE_URL` 设为对应的 HTTPS 网址，RSS 据此生成完整链接。
+GitHub Pages 使用 **Settings → Pages → GitHub Actions**。向 `main` 推送后，`.github/workflows/pages.yml` 会用 Node.js 24 构建并发布，也可在 **Actions** 页面手动运行。工作流会为普通仓库设置对应的子路径，并为 `<用户名>.github.io` 使用根路径。项目内容中的 Markdown 站内链接应使用相对于阅读页的路径。
 
 ## V2 · Lab
 

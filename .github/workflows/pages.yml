@@ -14,8 +14,6 @@ permissions:
 
 jobs:
   build:
-    # The site's links assume it is served from the root of the Pages domain.
-    if: github.event.repository.name == format('{0}.github.io', github.repository_owner)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,6 +22,7 @@ jobs:
           node-version: 24
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io
+          SITE_BASE: ${{ github.event.repository.name == format('{0}.github.io', github.repository_owner) && '/' || format('/{0}', github.event.repository.name) }}
           ASTRO_TELEMETRY_DISABLED: "1"
 
   deploy:

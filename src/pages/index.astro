@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import Desk from '../components/Desk.astro';
 import HomeProjects from '../components/HomeProjects.astro';
 import { frontmatter as now } from '../now.md';
@@ -26,15 +27,15 @@ const [note] = notes;
         <div class="home-intro">
           <p>{profile.description}</p>
           <div class="home-intro-links">
-            <a class="home-link" href="/about/">About me <Icon name="diagonal" size={15}/></a>
+            <a class="home-link" href={sitePath('/about/')}>About me <Icon name="diagonal" size={15}/></a>
             {profile.github && <a class="home-link" href={profile.github}>GitHub <Icon name="diagonal" size={15}/></a>}
             {profile.email && <a class="home-link" href={'mailto:' + profile.email}>Email <Icon name="diagonal" size={15}/></a>}
-            <a class="home-link mobile-archive" href="/archive/">Archive <Icon name="diagonal" size={15}/></a>
+            <a class="home-link mobile-archive" href={sitePath('/archive/')}>Archive <Icon name="diagonal" size={15}/></a>
           </div>
         </div>
       </div>
       <div class="hero-drawing"><Desk/></div>
-      <a class="home-now" href="/now/">
+      <a class="home-now" href={sitePath('/now/')}>
         <strong>Now</strong>
         <span>{now.summary}</span>
         <Icon name="diagonal" size={15}/>
@@ -43,7 +44,7 @@ const [note] = notes;
     {selected.length > 0 && <HomeProjects entries={selected}/>}
     {(story || note) && <div class="home-entries">
       {story && <section class="home-writing">
-        <div class="home-entry-heading"><h2>Latest writing</h2><a class="home-link" href="/posts/">All writing <Icon name="diagonal" size={15}/></a></div>
+        <div class="home-entry-heading"><h2>Latest writing</h2><a class="home-link" href={sitePath('/posts/')}>All writing <Icon name="diagonal" size={15}/></a></div>
         <a class="story-feature" href={href(story)}>
           <time datetime={story.data.date.toISOString()}>{dateLabel(story.data.date)}</time>
           <h3 lang={story.data.lang}>{story.data.title} <Icon name="right" size={19}/></h3>
@@ -51,7 +52,7 @@ const [note] = notes;
         </a>
       </section>}
       {note && <section class="home-note">
-        <div class="home-entry-heading"><h2>Recent note</h2><a class="home-link" href="/notes/">All notes <Icon name="diagonal" size={15}/></a></div>
+        <div class="home-entry-heading"><h2>Recent note</h2><a class="home-link" href={sitePath('/notes/')}>All notes <Icon name="diagonal" size={15}/></a></div>
         <a class="note-feature" href={href(note)}>
           {note.data.title && <h3 lang={note.data.lang}>{note.data.title}</h3>}
           <p lang={note.data.lang}>{plain(note.body)}</p>

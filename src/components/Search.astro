@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import Icon from './Icon.astro';
 const groups = [
   ['Writing', 'posts'], ['Projects', 'projects'], ['Notes', 'notes'],
@@ -22,7 +23,7 @@ const groups = [
     </div>
     <div id="matches" role="listbox" aria-label="Results"></div>
     <div id="search-message" hidden>
-      <img src="/cat.svg" alt="" width="44" height="44" />
+      <img src={sitePath('/cat.svg')} alt="" width="44" height="44" />
       <strong></strong><button hidden></button>
     </div>
     <div class="search-status">

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import DeveloperMotion from './DeveloperMotion.astro';
 ---
 <div class="desk">
@@ -20,7 +21,7 @@ import DeveloperMotion from './DeveloperMotion.astro';
       <path class="twinkle" fill="#ffd04a" d="M1574 74q3 34 31 35-27 5-31 36-4-32-29-36 26-3 29-35M1350 313q3 25 24 26-22 3-24 28-4-25-24-28 22-3 24-26"/>
       <g fill="#ffedc9"><circle cx="1348" cy="167" r="7"/><circle cx="1629" cy="275" r="9"/><circle cx="107" cy="394" r="7"/><circle cx="480" cy="93" r="9"/></g>
     </g>
-    <image class="drawing" href="/desk-refined.png" width="1290" height="860" y="11"/>
+    <image class="drawing" href={sitePath('/desk-refined.png')} width="1290" height="860" y="11"/>
     <DeveloperMotion />
     <g fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
       <path class="desktop-line" stroke="#100f0e" d="M1240 838Q1500 841 1753 838"/>

@@ -1,11 +1,12 @@
 ---
+import { sitePath } from '../../lib/paths';
 import ToolIcon from './ToolIcon.astro';
 import Icon from '../Icon.astro';
 import { tools, toolIds } from '../../lib/lab';
 ---
 <div class="launchers">
   {toolIds.map(id => (
-    <a href={tools[id].path}>
+    <a href={sitePath(tools[id].path)}>
       <span class="tile" style={{background: tools[id].color}}><ToolIcon tool={id} size={35}/></span>
       <span><strong>{tools[id].title}</strong><small>{tools[id].action}</small></span>
       <Icon name="right" size={17}/>

@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 type Result = { group: string; title: string; url: string; body: string; tags?: string[]; lang?: string };
 const dialog = document.querySelector<HTMLDialogElement>('#search')!;
 const openButton = document.querySelector<HTMLButtonElement>('#open-search')!;
@@ -122,7 +123,7 @@ async function load() {
   loading = true;
   notice('Loading…');
   try {
-    const response = await fetch('/search.json');
+    const response = await fetch(sitePath('/search.json'));
     if (!response.ok) throw Error();
     index = await response.json();
   } catch {

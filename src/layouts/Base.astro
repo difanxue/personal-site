@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import Icon from '../components/Icon.astro';
 import CodeCopy from '../components/CodeCopy.astro';
 import Search from '../components/Search.astro';
@@ -16,8 +17,8 @@ import '../styles/global.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? title + ' · ' : ''}{profile.name}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/cat.svg" />
-    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title={profile.name + ' · Writing and Notes'} />
+    <link rel="icon" href={sitePath('/cat.svg')} />
+    <link rel="alternate" type="application/rss+xml" href={sitePath('/rss.xml')} title={profile.name + ' · Writing and Notes'} />
     <script is:inline>
       let preference;
       try { preference = localStorage.getItem('theme'); } catch {}
@@ -26,11 +27,12 @@ import '../styles/global.css';
   </head>
   <body id="top">
     <header class="container bar">
-      <a href="/" class="brand" aria-label={profile.name + " home"}><img src="/cat.svg" width="39" height="39" alt=""/><span>{profile.name}</span></a>
+      <a href={sitePath('/')} class="brand" aria-label={profile.name + " home"}><img src={sitePath('/cat.svg')} width="39" height="39" alt=""/><span>{profile.name}</span></a>
       <nav aria-label="Main navigation">
-        {nav.map(([url, label]) => (
-          <a href={url} aria-current={path === url ? 'page' : url !== '/' && path.startsWith(url) ? 'location' : undefined}>{label}</a>
-        ))}
+        {nav.map(([route, label]) => {
+          const url = sitePath(route);
+          return <a href={url} aria-current={path === url ? 'page' : route !== '/' && path.startsWith(url) ? 'location' : undefined}>{label}</a>;
+        })}
       </nav>
       <button id="open-search" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k">
         <Icon name="search" size={20}/><kbd>⌘ K</kbd>
@@ -42,8 +44,8 @@ import '../styles/global.css';
       <span>© {new Date().getFullYear()} {profile.name}</span>
       {profile.github && <a href={profile.github}>GitHub</a>}
       {profile.email && <a href={'mailto:' + profile.email}>Email</a>}
-      <a href="/archive/">Archive</a>
-      <a href="/subscribe/">RSS</a>
+      <a href={sitePath('/archive/')}>Archive</a>
+      <a href={sitePath('/subscribe/')}>RSS</a>
       <a href="#top">Back to top <Icon name="up" size={15}/></a>
     </footer>
     <Search/>

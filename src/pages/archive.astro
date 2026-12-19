@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ArchiveIllustration from '../components/ArchiveIllustration.astro';
@@ -88,7 +89,7 @@ const description = 'Things I’ve built, written, and jotted down.';
           </div>
           <p id="saved-note" hidden>Bookmarks stay in this browser.</p>
           <div id="no-entries" hidden>
-            <img alt="" src="/cat.svg" width="48" height="48"/>
+            <img alt="" src={sitePath('/cat.svg')} width="48" height="48"/>
             <h2>No matches</h2>
             <p></p>
             <button>Show all entries</button>

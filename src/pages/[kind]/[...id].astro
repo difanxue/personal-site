@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../lib/paths';
 import { render } from 'astro:content';
 import ProjectStory from '../../components/ProjectStory.astro';
 import Bookmark from '../../components/Bookmark.astro';
@@ -40,7 +41,7 @@ const minutes = Math.max(1, Math.ceil(han / 350 + words / 220));
 <Base title={title || 'Note · ' + stamp} description={'summary' in entry.data ? entry.data.summary : undefined}>
   {entry.collection === 'projects' ? <ProjectStory entry={entry}/> :
   <article class:list={[isPost ? 'essay' : 'reader']}>
-    <a class="back" href={'/' + kind + '/'}><Icon name="back" size={16}/>Back to {sections[kind]}</a>
+    <a class="back" href={sitePath('/' + kind + '/')}><Icon name="back" size={16}/>Back to {sections[kind]}</a>
     {isPost ?
       <Reading headings={headings} lang={lang}>
         <div slot="intro">
@@ -48,7 +49,7 @@ const minutes = Math.max(1, Math.ceil(han / 350 + words / 220));
           <div class="meta">
             <time datetime={date.toISOString()}>{stamp}</time>
             <span class="estimate"><Icon name="clock" size={15}/>{minutes} min read</span>
-            {tags.map(tag => <a class="topic" lang={lang} href={'/archive/?tag=' + encodeURIComponent(tag)}>#{tag}</a>)}
+            {tags.map(tag => <a class="topic" lang={lang} href={sitePath('/archive/?tag=' + encodeURIComponent(tag))}>#{tag}</a>)}
             <Bookmark path={href(entry)} label={title}/>
           </div>
         </div>
@@ -62,7 +63,7 @@ const minutes = Math.max(1, Math.ceil(han / 350 + words / 220));
         {title && <h1 lang={lang}>{title}</h1>}
         <div class="meta">
           <time datetime={date.toISOString()}>{stamp}</time>
-          {tags.map(tag => <a class="topic" lang={lang} href={'/archive/?tag=' + encodeURIComponent(tag)}>#{tag}</a>)}
+          {tags.map(tag => <a class="topic" lang={lang} href={sitePath('/archive/?tag=' + encodeURIComponent(tag))}>#{tag}</a>)}
           <Bookmark path={href(entry)} label={title || 'note from ' + stamp}/>
         </div>
         <div class="prose" lang={lang}>{Content && <Content/>}</div>

@@ -1,6 +1,7 @@
 ---
+import { sitePath } from '../lib/paths';
 import Base from '../layouts/Base.astro';
-const feed = new URL('/rss.xml', Astro.site);
+const feed = new URL(sitePath('/rss.xml'), Astro.site);
 ---
 <Base title="Subscribe via RSS">
   <section class="reader prose">
@@ -10,7 +11,7 @@ const feed = new URL('/rss.xml', Astro.site);
       <input type="text" readonly value={feed.href} aria-label="RSS feed URL" />
       <button id="copy">Copy link</button>
     </div>
-    <p><a href="/rss.xml">Open RSS feed ↗</a></p>
+    <p><a href={sitePath('/rss.xml')}>Open RSS feed ↗</a></p>
     <p role="status"></p>
   </section>
 </Base>

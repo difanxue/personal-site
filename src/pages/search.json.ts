@@ -1,3 +1,4 @@
+import { sitePath } from '../lib/paths';
 import { dateLabel, href, plain, profile, published, sections, type Entry } from '../lib/content';
 import { toolIds, tools } from '../lib/lab';
 import { frontmatter, rawContent } from '../now.md';
@@ -28,8 +29,8 @@ export async function GET() {
     ...collections.flat().map(item),
     ...toolIds.map(id => {
       const { title, path, action } = tools[id];
-      return { group: 'Lab', title, url: path, body: action };
+      return { group: 'Lab', title, url: sitePath(path), body: action };
     }),
-    ...pages.map(([title, url, body]) => ({ group: 'Pages', title, url, body })),
+    ...pages.map(([title, url, body]) => ({ group: 'Pages', title, url: sitePath(url), body })),
   ]);
 }

@@ -139,7 +139,7 @@ footer a { gap: 4px; }
   nav a:first-child { display: none; }
 }
 @media (max-width: 455px) {
-  nav a[href="/archive/"] { display:none; }
+  nav a[href$="/archive/"] { display:none; }
   footer span { width:100%; }
 }
 @media (max-width: 375px) {

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import Icon from './Icon.astro';
 import type { Kind } from '../lib/content';
 interface Props { kind: Kind | 'lab'; title: string; home?: boolean }
@@ -9,7 +10,7 @@ const Heading = home ? 'h2' : 'h1';
   <div class="section-head">
     <Heading><Icon name={kind} size={home ? 24 : 31} />{title}</Heading>
     <slot name="action"/>
-    {home && <a href={'/' + kind + '/'} aria-label={kind === 'lab' ? 'Open Lab' : 'View all ' + kind}>{kind === 'lab' ? 'Open Lab' : 'View all'} <Icon name="right" size={16} /></a>}
+    {home && <a href={sitePath('/' + kind + '/')} aria-label={kind === 'lab' ? 'Open Lab' : 'View all ' + kind}>{kind === 'lab' ? 'Open Lab' : 'View all'} <Icon name="right" size={16} /></a>}
   </div>
   <slot />
 </section>

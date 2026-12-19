@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import ToolIcon from './lab/ToolIcon.astro';
@@ -11,7 +12,7 @@ const { entries } = Astro.props;
 <section class="showcase" id="work" aria-labelledby="work-title">
   <header class="showcase-heading">
     <h2 id="work-title">Selected projects</h2>
-    <a class="home-link" href="/projects/">All projects <Icon name="diagonal" size={15}/></a>
+    <a class="home-link" href={sitePath('/projects/')}>All projects <Icon name="diagonal" size={15}/></a>
   </header>
   <div class="project-browser">
     <div class="project-choices" aria-label="Select a project">
@@ -25,12 +26,12 @@ const { entries } = Astro.props;
     </div>
     {entries.map((entry, i) => {
       const { title, summary, lang, cover, lab, demo } = entry.data;
-      const live = lab ? tools[lab].path : demo;
+      const live = lab ? sitePath(tools[lab].path) : demo && sitePath(demo);
       return (
         <section class="project-panel" id={'work-panel-' + i} aria-labelledby={'work-tab-' + i} hidden={i !== 0}>
           {lab === 'focus' ? <FocusTimer embedded/> :
             <a href={live || href(entry)} class:list={['project-preview', lab]} aria-label={'Open ' + title}>
-              {cover ? <img src={cover} width="640" height="360" alt="" loading="lazy"/> : <Icon name="projects" size={42}/>}
+              {cover ? <img src={sitePath(cover)} width="640" height="360" alt="" loading="lazy"/> : <Icon name="projects" size={42}/>}
             </a>
           }
           <div class="project-caption">

@@ -1,6 +1,9 @@
+---
+import { sitePath } from '../lib/paths';
+---
 <div id="bookmark-message" hidden role="status">
   <span></span>
-  <a href="/archive/?saved=1">View saved</a>
+  <a href={sitePath('/archive/?saved=1')}>View saved</a>
 </div>
 <style>
   #bookmark-message {

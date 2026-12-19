@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import { render, type CollectionEntry } from 'astro:content';
 import { dateLabel, href, published } from '../lib/content';
 import { tools } from '../lib/lab';
@@ -11,14 +12,14 @@ import '../styles/lab.css';
 interface Props { entry: CollectionEntry<'projects'> }
 const { entry } = Astro.props;
 const { title, lang, date, status, summary, tags, cover, lab, demo, repo } = entry.data;
-const target = lab ? tools[lab].path : demo;
+const target = lab ? sitePath(tools[lab].path) : demo && sitePath(demo);
 const { Content, headings } = await render(entry);
 const [projects, posts] = await Promise.all([published('projects'), published('posts')]);
 const related = posts.filter(post => post.data.project === entry.id);
 const next = projects.length > 1 && projects[(projects.findIndex(p => p.id === entry.id) + 1) % projects.length];
 ---
 <article class="story">
-  <a class="back" href="/projects/"><Icon name="back" size={16}/>Back to Projects</a>
+  <a class="back" href={sitePath('/projects/')}><Icon name="back" size={16}/>Back to Projects</a>
   <header>
     <div>
       <div class="meta">
@@ -33,11 +34,11 @@ const next = projects.length > 1 && projects[(projects.findIndex(p => p.id === e
         {repo && <a class="repo" href={repo}>View source <Icon name="diagonal" size={15}/></a>}
       </div>
     </div>
-    {cover && <img class="banner" width="640" height="360" src={cover} alt={title}/>}
+    {cover && <img class="banner" width="640" height="360" src={sitePath(cover)} alt={title}/>}
   </header>
   <Reading headings={headings} lang={lang}>
     <div slot="intro">
-      {tags.length > 0 && <div class="stack"><strong>Built with</strong> {tags.map((tag, i) => <>{i > 0 && ' · '}<a href={'/archive/?tag=' + encodeURIComponent(tag)}>{tag}</a></>)}</div>}
+      {tags.length > 0 && <div class="stack"><strong>Built with</strong> {tags.map((tag, i) => <>{i > 0 && ' · '}<a href={sitePath('/archive/?tag=' + encodeURIComponent(tag))}>{tag}</a></>)}</div>}
     </div>
     <Content/>
     <div slot="after" class="story-end">
